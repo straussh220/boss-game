@@ -134,6 +134,7 @@
     <button class="big" data-course="calc"><span class="emo">📈</span>חדו״א 1</button>
     <p class="sub">🪙 <span class="coins" id="startCoins">0</span> מטבעות</p>
     <button class="big" id="startShop"><span class="emo">🛒</span>חנות בונוסים</button>
+    <div class="center"><button class="btn gray" id="resetBtn">🔄 איפוס התקדמות</button></div>
   </section>
 
   <!-- Screen 2: map -->
@@ -606,6 +607,81 @@ const COURSES = {
           h: `בדקו קודם את ${m('det(C)')}.`,
           s: 'תשפ״ו א, בוחן לדוגמה, שאלה 10' },
       ]},
+      // No past quiz has questions on subspaces, so all of these are invented (R6).
+      { id: 'la-sub', emo: '🕸️', name: 'עכביש המרחבים', topic: 'תתי מרחב, פרישה ותלות לינארית', qs: [
+        { q: `האם ${m('W = {(x,y,z) ∈ ℝ<sup>3</sup> | x + y + z = 0}')} הוא תת־מרחב של ${m('ℝ<sup>3</sup>')}?`,
+          o: ['כן', `לא, כי ${m('(0,0,0) ∉ W')}`, 'לא, כי הוא לא סגור לחיבור', 'לא, כי הוא לא סגור לכפל בסקלר'],
+          a: 0,
+          e: `${m('(0,0,0)')} מקיים את המשוואה. סכום של שני פתרונות של משוואה הומוגנית הוא פתרון, וגם כפולה של פתרון. לכן זה תת־מרחב.`,
+          h: 'קבוצת הפתרונות של ממ״ל הומוגנית היא תמיד תת־מרחב.',
+          s: INV },
+        { q: `איזו קבוצה היא תת־מרחב של ${m('ℝ<sup>2</sup>')}?`,
+          o: [m('{(x,y) | y = 2x}'), m('{(x,y) | y = 2x + 1}'), m('{(x,y) | xy = 0}'), m('{(x,y) | x ≥ 0}')],
+          a: 0,
+          e: `(ב) לא מכילה את ${m('(0,0)')}. (ג) לא סגורה לחיבור: ${m('(1,0) + (0,1) = (1,1)')}. (ד) לא סגורה לכפל ב־${m('−1')}. (א) היא ישר דרך הראשית, וזה תת־מרחב.`,
+          h: 'בדקו: אפס, חיבור, כפל בסקלר.',
+          s: INV },
+        { q: `איזה וקטור נמצא ב־${m('span{(1,0,1), (0,1,1)}')}?`,
+          o: [m('(1,2,3)'), m('(1,2,4)'), m('(1,1,1)'), m('(0,0,1)')],
+          a: 0,
+          e: `${m('a(1,0,1) + b(0,1,1) = (a, b, a + b)')}. לכן וקטור בפרישה מקיים: רכיב שלישי = סכום שני הראשונים. רק ${m('(1,2,3)')} מקיים: ${m('1 + 2 = 3')}.`,
+          h: 'כתבו צירוף לינארי כללי.',
+          s: INV },
+        { q: `לאיזה ${m('k')} הוקטורים ${m('(1,2)')} ו־${m('(3,k)')} תלויים לינארית?`,
+          o: [m('k = 6'), m('k = 2'), m('k = 3'), m('k = −6')],
+          a: 0,
+          e: `שני וקטורים תלויים כשאחד כפולה של השני: ${m('(3,k) = 3·(1,2)')}, ולכן ${m('k = 6')}. אפשר גם: ${m(`det${mat([[1, 3], [2, 'k']])} = k − 6 = 0`)}.`,
+          h: 'שני וקטורים תלויים = מקבילים.',
+          s: INV },
+        { q: 'איזו קבוצה בלתי תלויה לינארית?',
+          o: [m('{(1,0,0), (0,1,0), (1,1,0)}'), m('{(1,2,3), (2,4,6)}'), m('{(1,0,0), (1,1,0), (1,1,1)}'), m('{(0,0,0), (1,2,3)}')],
+          a: 2,
+          e: `ב־(ג) המטריצה שהוקטורים הם עמודותיה משולשית עם 1 באלכסון, ולכן הדטרמיננטה 1 ≠ 0. ב־(א) השלישי הוא סכום הראשונים, ב־(ב) השני פי 2 מהראשון, וקבוצה עם וקטור האפס תמיד תלויה.`,
+          h: 'קבוצה עם וקטור האפס תמיד תלויה.',
+          s: INV },
+        { q: `${m('v<sub>1</sub>, v<sub>2</sub>, v<sub>3</sub>, v<sub>4</sub> ∈ ℝ<sup>3</sup>')}. מה בהכרח נכון?`,
+          o: ['הם תלויים לינארית', 'הם בלתי תלויים לינארית', `הם פורשים את ${m('ℝ<sup>3</sup>')}`, 'אחד מהם הוא וקטור האפס'],
+          a: 0,
+          e: `ממ״ל הומוגנית עם 4 נעלמים ו־3 משוואות יש לה פתרון לא טריוויאלי, ולכן יש צירוף לא טריוויאלי ששווה 0. הם לא חייבים לפרוש: למשל ארבע כפולות של ${m('(1,0,0)')}.`,
+          h: 'יותר נעלמים ממשוואות.',
+          s: INV },
+        { q: `איזו קבוצה היא תת־מרחב של ${m('M<sub>2×2</sub>(ℝ)')}?`,
+          o: [`המטריצות הסימטריות (${m('A<sup>t</sup> = A')})`, 'המטריצות ההפיכות', `המטריצות עם ${m('det(A) = 0')}`, 'המטריצות שכל האיברים שלהן אי־שליליים'],
+          a: 0,
+          e: `${m('(A + B)<sup>t</sup> = A + B')} ו־${m('(cA)<sup>t</sup> = cA')}, ומטריצת האפס סימטרית. (ב) לא מכילה את האפס. (ג) לא סגורה לחיבור: ${m(`${mat([[1, 0], [0, 0]])} + ${mat([[0, 0], [0, 1]])} = I`)}. (ד) לא סגורה לכפל ב־${m('−1')}.`,
+          h: 'בדקו אם מטריצת האפס בפנים, ונסו לחבר שתי דוגמאות.',
+          s: INV },
+        { q: `${m('A ∈ M<sub>3×3</sub>(ℝ)')} ו־${m('b ≠ 0')}. האם קבוצת הפתרונות של ${m('AX = b')} היא תת־מרחב של ${m('ℝ<sup>3</sup>')}?`,
+          o: [`אף פעם, כי ${m('X = 0')} אינו פתרון`, 'תמיד', `רק אם ${m('A')} הפיכה`, `רק אם ${m('rank(A) = 3')}`],
+          a: 0,
+          e: `${m('A·0 = 0 ≠ b')}, ולכן וקטור האפס לא בקבוצה, ותת־מרחב תמיד מכיל את האפס.`,
+          h: 'האם האפס הוא פתרון?',
+          s: INV },
+        { q: `איזו משוואה מתארת את ${m('span{(1,1,0), (0,1,1)}')}?`,
+          o: [m('x − y + z = 0'), m('x + y + z = 0'), m('x − y + z = 1'), m('x + y − z = 0')],
+          a: 0,
+          e: `${m('a(1,1,0) + b(0,1,1) = (a, a + b, b)')}, כלומר ${m('y = x + z')}, או ${m('x − y + z = 0')}. (ג) לא עוברת דרך הראשית, ובשאר האפשרויות ${m('(1,1,0)')} לא מקיים.`,
+          h: 'כתבו צירוף כללי ומצאו קשר בין הרכיבים.',
+          s: INV },
+        { q: `${m('v<sub>1</sub>, v<sub>2</sub>, v<sub>3</sub>')} בלתי תלויים לינארית. מה נכון לגבי ${m('v<sub>1</sub>, v<sub>1</sub> + v<sub>2</sub>, v<sub>1</sub> + v<sub>2</sub> + v<sub>3</sub>')}?`,
+          o: ['הם בלתי תלויים לינארית', 'הם תלויים לינארית', 'תלוי בוקטורים', `רק ב־${m('ℝ<sup>3</sup>')} הם בלתי תלויים`],
+          a: 0,
+          e: `אם ${m('a v<sub>1</sub> + b(v<sub>1</sub> + v<sub>2</sub>) + c(v<sub>1</sub> + v<sub>2</sub> + v<sub>3</sub>) = 0')}, אז ${m('(a+b+c)v<sub>1</sub> + (b+c)v<sub>2</sub> + c v<sub>3</sub> = 0')}. מאי־התלות ${m('c = 0')}, אחר כך ${m('b = 0')}, ואז ${m('a = 0')}.`,
+          h: 'כתבו צירוף ששווה 0 וסדרו לפי v₁, v₂, v₃.',
+          s: INV },
+        { q: `${m('U, W')} תתי מרחב של ${m('ℝ<sup>3</sup>')}. מה בהכרח תת־מרחב?`,
+          o: [m('U ∩ W'), m('U ∪ W'), m('U \\ W'), `כל הוקטורים שלא ב־${m('U')}`],
+          a: 0,
+          e: `חיתוך של תתי מרחב הוא תת־מרחב. איחוד של שני ישרים שונים דרך הראשית לא סגור לחיבור, ו־(ג), (ד) לא מכילות את האפס.`,
+          h: 'בדקו את שלושת התנאים על החיתוך.',
+          s: INV },
+        { q: `לאיזה ${m('t')} הוקטורים ${m('(1,1,1), (1,2,3), (1,3,t)')} תלויים לינארית?`,
+          o: [m('t = 5'), m('t = 3'), m('t = 4'), m('t = 6')],
+          a: 0,
+          e: `${m(`det${mat([[1, 1, 1], [1, 2, 3], [1, 3, 't']])} = t − 5`)}. שלושה וקטורים ב־${m('ℝ<sup>3</sup>')} תלויים בדיוק כשהדטרמיננטה 0.`,
+          h: 'דטרמיננטה = 0.',
+          s: INV },
+      ]},
     ],
   },
   calc: {
@@ -1043,6 +1119,19 @@ const COURSES = {
   },
 };
 
+// ---------- Stage order (chosen by the student) ----------
+// Boss ids stay the same, so saved progress still matches. The parameter boss (la-3)
+// is merged into the equations boss: same topic, and no question is lost.
+{
+  const la = COURSES.la.bosses, laId = id => la.find(b => b.id === id);
+  const eq = laId('la-2'), param = laId('la-3');
+  eq.qs = [...param.qs, ...eq.qs];   // the parameter boss starts with the easiest question
+  eq.topic = 'מערכות משוואות (ממ״ל), גם עם פרמטר';
+  COURSES.la.bosses = ['la-2', 'la-4', 'la-5', 'la-6', 'la-7', 'la-sub', 'la-1'].map(laId);
+  const calc = COURSES.calc.bosses, calcId = id => calc.find(b => b.id === id);
+  COURSES.calc.bosses = ['calc-3', 'calc-4', 'calc-5', 'calc-6', 'calc-7', 'calc-2', 'calc-1'].map(calcId);
+}
+
 // ---------- Saved progress (localStorage) ----------
 const SAVE_KEY = 'bossGame.v1';
 let save = { coins: 0, bonus: { fifty: 0, hint: 0, skip: 0 }, beaten: [], hard: [], cycle: {} };
@@ -1065,13 +1154,30 @@ function show(id) {
 
 let course = null;   // 'la' or 'calc'
 
+// Reset progress on this device only (R10). The first click asks, the second click resets.
+const RESET_LABEL = '🔄 איפוס התקדמות';
+let resetArmed = false;
+function resetClick() {
+  if (!resetArmed) {
+    resetArmed = true;
+    $('resetBtn').textContent = '⚠️ בטוח? לחץ שוב כדי למחוק הכול';
+    return;
+  }
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
+  save = { coins: 0, bonus: { fifty: 0, hint: 0, skip: 0 }, beaten: [], hard: [], cycle: {} };
+  showStart();
+}
+
 function showStart() {
+  resetArmed = false;
+  $('resetBtn').textContent = RESET_LABEL;
   $('startCoins').textContent = save.coins;
   show('start');
 }
 
 function isUnlocked(bosses, i) {
-  return i === 0 || save.beaten.includes(bosses[i - 1].id);
+  // A boss already beaten stays open, even if the stage order changed.
+  return i === 0 || save.beaten.includes(bosses[i].id) || save.beaten.includes(bosses[i - 1].id);
 }
 
 function showMap() {
@@ -1323,6 +1429,7 @@ for (const b of document.querySelectorAll('[data-course]')) {
 $('mapBack').onclick = showStart;
 $('flee').onclick = showMap;
 $('startShop').onclick = () => showShop(showStart);
+$('resetBtn').onclick = resetClick;
 $('mapShop').onclick = () => showShop(showMap);
 $('shopBack').onclick = () => { $('shopMsg').textContent = ''; shopReturn(); };
 $('useFifty').onclick = useFifty;
