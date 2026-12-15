@@ -101,6 +101,22 @@
   .item .btn:disabled { opacity: .4; cursor: default; }
   .msg { text-align: center; min-height: 1.5em; color: var(--gold); }
 
+  /* Formula sheet */
+  .shade { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 10; }
+  .drawer {
+    position: fixed; top: 0; right: 0; bottom: 0; width: min(88vw, 420px); z-index: 11;
+    background: var(--bg1); border-left: 2px solid var(--accent); padding: 14px;
+    overflow-y: auto; box-shadow: -6px 0 20px rgba(0,0,0,.5); animation: slideIn .25s;
+  }
+  @keyframes slideIn { from { transform: translateX(100%); } to { transform: none; } }
+  .drawer h3 { color: var(--gold); margin: 14px 0 6px; font-size: 1.05em; }
+  .drawer ul { margin: 0; padding-right: 18px; line-height: 1.8; }
+  .drawer li { margin-bottom: 6px; overflow-x: auto; }
+  @media (prefers-reduced-motion: reduce) { .drawer { animation: none; } }
+  .sheet { border-collapse: collapse; width: 100%; direction: ltr; }
+  .sheet th, .sheet td { border: 1px solid #4a3a6e; padding: 5px 6px; text-align: center; }
+  .sheet th { background: var(--card2); }
+
   /* End screens */
   .endEmo { font-size: 5em; text-align: center; margin-top: 30px; }
   .center { text-align: center; }
@@ -164,6 +180,7 @@
   <section id="battle" hidden>
     <div class="topbar">
       <button class="btn gray" id="flee">🏳️ ברח</button>
+      <button class="btn gray" id="openFormulas">📜 נוסחאות</button>
       <span class="hearts" id="hearts"></span>
     </div>
     <div class="arena">
@@ -193,6 +210,16 @@
     <div class="row" id="endButtons"></div>
   </section>
 </main>
+
+<!-- Formula sheet: a panel on the side, over the battle (R11) -->
+<div class="shade" id="shade" hidden></div>
+<aside class="drawer" id="drawer" hidden>
+  <div class="topbar">
+    <h2 id="drawerTitle">📜 דף נוסחאות</h2>
+    <button class="btn gray" id="closeFormulas">✕</button>
+  </div>
+  <div id="drawerBody"></div>
+</aside>
 
 <script>
 // ---------- Math helpers (plain HTML, works offline) ----------
@@ -1119,6 +1146,37 @@ const COURSES = {
   },
 };
 
+// ---------- Formula sheet (R11) ----------
+// Calculus only: the official quiz-2 formula sheet from Moodle goes here once the student uploads it.
+// Linear algebra has no formula sheet. While SHEETS has no entry for a course, its button is hidden.
+const SHEETS = {
+  // Copied from "דף נוסחאות לבוחן 2.pdf" (חדו״א 1 להנדסה: בוחן מגן 2), without changes.
+  calc: `<p class="sub">חדו״א 1 להנדסה: בוחן מגן 2</p>
+    <h3>נגזרות</h3>
+    <table class="sheet"><tr><th>${m('f(x)')}</th><th>${m('f′(x)')}</th></tr>
+    ${[['c', '0'], ['x<sup>a</sup>', 'a x<sup>a−1</sup>'], ['a<sup>x</sup>', 'a<sup>x</sup> ln(a)'],
+       ['log<sub>a</sub>(x)', fr(1, 'x ln(a)')], ['sin(x)', 'cos(x)'], ['cos(x)', '−sin(x)'],
+       ['tan(x)', fr(1, 'cos<sup>2</sup>(x)')], ['arcsin(x)', fr(1, '√(1 − x<sup>2</sup>)')],
+       ['arccos(x)', `−${fr(1, '√(1 − x<sup>2</sup>)')}`], ['arctan(x)', fr(1, '1 + x<sup>2</sup>')]]
+      .map(([f, d]) => `<tr><td>${m(f)}</td><td>${m(d)}</td></tr>`).join('')}</table>
+    <h3>גבולות מופלאים</h3>
+    <ul>${[`lim<sub>x→0</sub> ${fr('sin(x)', 'x')} = 1`, `lim<sub>x→0</sub> ${fr('1 − cos(x)', 'x<sup>2</sup>')} = ${fr(1, 2)}`,
+       'lim<sub>x→0</sub> (1 + x)<sup>1/x</sup> = e', `lim<sub>x→0</sub> ${fr('ln(1 + x)', 'x')} = 1`,
+       `lim<sub>x→0</sub> ${fr('a<sup>x</sup> − 1', 'x')} = ln(a)   (a > 0)`, `lim<sub>x→0</sub> ${fr('(1 + x)<sup>a</sup> − 1', 'x')} = a`]
+      .map(l => `<li>${m(l)}</li>`).join('')}</ul>
+    <h3>ערכים טריגונומטריים</h3>
+    <table class="sheet"><tr><th>${m('x')}</th>${['0', fr('π', 6), fr('π', 4), fr('π', 3), fr('π', 2)].map(v => `<th>${m(v)}</th>`).join('')}</tr>
+    <tr><td>${m('sin(x)')}</td>${['0', fr(1, 2), fr('√2', 2), fr('√3', 2), '1'].map(v => `<td>${m(v)}</td>`).join('')}</tr>
+    <tr><td>${m('cos(x)')}</td>${['1', fr('√3', 2), fr('√2', 2), fr(1, 2), '0'].map(v => `<td>${m(v)}</td>`).join('')}</tr></table>
+    <h3>לוגריתמים</h3>
+    <p>לכל ${m('a > 0')} ו־${m('b > 0')}:</p>
+    <ul><li>${m('ln(ab) = ln(a) + ln(b)')}</li><li>${m(`ln(${fr('a', 'b')}) = ln(a) − ln(b)`)}</li>
+    <li>${m('ln(a<sup>c</sup>) = c ln(a)')}</li><li>${m(`log<sub>a</sub>(b) = ${fr('ln(b)', 'ln(a)')}   (a ≠ 1)`)}</li></ul>
+    <h3>משוואה ריבועית</h3>
+    <p>הפתרונות של המשוואה ${m('ax<sup>2</sup> + bx + c = 0')} הם:</p>
+    <p class="center">${m(`x<sub>1,2</sub> = ${fr('−b ± √(b<sup>2</sup> − 4ac)', '2a')}`)}</p>`,
+};
+
 // ---------- Stage order (chosen by the student) ----------
 // Boss ids stay the same, so saved progress still matches. The parameter boss (la-3)
 // is merged into the equations boss: same topic, and no question is lost.
@@ -1130,6 +1188,13 @@ const COURSES = {
   COURSES.la.bosses = ['la-2', 'la-4', 'la-5', 'la-6', 'la-7', 'la-sub', 'la-1'].map(laId);
   const calc = COURSES.calc.bosses, calcId = id => calc.find(b => b.id === id);
   COURSES.calc.bosses = ['calc-3', 'calc-4', 'calc-5', 'calc-6', 'calc-7', 'calc-2', 'calc-1'].map(calcId);
+
+  // Stage 8 of every course: mixed questions from all its stages (R12).
+  for (const key of ['la', 'calc']) {
+    const c = COURSES[key];
+    c.bosses.push({ id: key + '-mix', emo: '🌀', name: 'סערת הערבוב', mixed: true,
+      topic: 'שאלות מעורבבות מכל השלבים', qs: c.bosses.flatMap(b => b.qs) });
+  }
 }
 
 // ---------- Saved progress (localStorage) ----------
@@ -1149,6 +1214,7 @@ function store() {
 const $ = id => document.getElementById(id);
 function show(id) {
   for (const s of document.querySelectorAll('main > section')) s.hidden = s.id !== id;
+  closeFormulas();
   window.scrollTo(0, 0);
 }
 
@@ -1194,7 +1260,8 @@ function showMap() {
     btn.innerHTML = `<span class="emo">${b.emo}</span>
       <span class="info"><div class="name">שלב ${i + 1}: ${b.name}</div>
       <div class="topic">${b.topic}</div>
-      <div class="need">צריך ${i + 1} ${i === 0 ? 'תשובה נכונה' : 'תשובות נכונות'} · ${b.qs.length} שאלות</div></span>
+      <div class="need">צריך ${i + 1} ${i === 0 ? 'תשובה נכונה' : 'תשובות נכונות'} · ${b.qs.length} שאלות</div>
+      ${open ? '' : `<div class="need">🔒 נפתח אחרי ניצחון בשלב ${i}</div>`}</span>
       <span class="state">${beaten ? '✅' : open ? '⚔️' : '🔒'}${save.hard.includes(b.id) ? '🔥' : ''}</span>`;
     if (open) btn.onclick = () => startBattle(i);
     list.appendChild(btn);
@@ -1275,6 +1342,7 @@ function startBattle(i, hard = false) {
   }
   const hp = hard ? HARD_HP : i + 1;
   fight = { i, boss, hard, hp, max: hp, hearts: HEARTS, cyc };
+  $('openFormulas').hidden = !SHEETS[course];   // only a course with a formula sheet shows the button
   show('battle');
   drawStatus();
   nextQuestion();
@@ -1384,6 +1452,21 @@ function afterAnswer() {
   $('qText').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
+// ---------- Formula sheet panel (R11) ----------
+function openFormulas() {
+  if (!SHEETS[course]) return;
+  $('drawerTitle').textContent = '📜 דף נוסחאות';
+  $('drawerBody').innerHTML = SHEETS[course];
+  $('drawer').hidden = false;
+  $('shade').hidden = false;
+  $('drawer').scrollTop = 0;
+}
+
+function closeFormulas() {
+  $('drawer').hidden = true;
+  $('shade').hidden = true;
+}
+
 // ---------- Win / lose ----------
 function endScreen(emo, title, text, buttons) {
   $('endEmo').textContent = emo;
@@ -1428,6 +1511,9 @@ for (const b of document.querySelectorAll('[data-course]')) {
 }
 $('mapBack').onclick = showStart;
 $('flee').onclick = showMap;
+$('openFormulas').onclick = openFormulas;
+$('closeFormulas').onclick = closeFormulas;
+$('shade').onclick = closeFormulas;
 $('startShop').onclick = () => showShop(showStart);
 $('resetBtn').onclick = resetClick;
 $('mapShop').onclick = () => showShop(showMap);
