@@ -161,6 +161,7 @@
       <span class="coins">🪙 <span id="mapCoins">0</span></span>
     </div>
     <h2 id="mapTitle"></h2>
+    <button class="big" id="notebookBtn"></button>
     <div id="bossList"></div>
   </section>
 
@@ -189,7 +190,7 @@
       <div class="hpbar"><div class="hpfill" id="hpFill"></div></div>
       <div class="hptext" id="hpText"></div>
     </div>
-    <div class="bonuses">
+    <div class="bonuses" id="bonusRow">
       <button class="btn gray" id="useFifty"></button>
       <button class="btn gray" id="useHint"></button>
       <button class="btn gray" id="useSkip"></button>
@@ -465,6 +466,30 @@ const COURSES = {
           e: `${m('A')} הפיכה, אז הצורה הקנונית היא ${m('I')}. מפעילים על ${m('I')} את הפעולות ההפוכות בסדר הפוך: ${m('R<sub>1</sub> → R<sub>1</sub> − R<sub>2</sub>')}, אחר כך ${m('R<sub>3</sub> → −R<sub>3</sub>')}, ואז ${m('R<sub>1</sub> ↔ R<sub>3</sub>')}. טעות נפוצה: להפעיל על ${m('I')} את הפעולות עצמן, וזה נותן את (ב).`,
           h: 'לכו אחורה: פעולות הפוכות, בסדר הפוך.',
           s: 'תשפ״ה א, בוחן לדוגמה, שאלה 10 (במקור שאלה פתוחה)' },
+        { q: `${m('A ∈ M<sub>3×4</sub>(ℝ)')} ו־${m('rank(A) = 3')}. מה בהכרח נכון?`,
+          o: [`לכל ${m('b ∈ ℝ<sup>3</sup>')}, ל־${m('AX = b')} יש פתרון`, `ל־${m('AX = 0')} יש רק את פתרון האפס`, `קיים ${m('b')} שעבורו ל־${m('AX = b')} יש פתרון יחיד`, `יש ב־${m('A')} שורת אפסים`],
+          a: 0,
+          e: `הדרגה שווה למספר השורות, אז בכל שורה יש איבר מוביל, ואין שורת סתירה: תמיד יש פתרון. יש ${m('4 − 3 = 1')} משתנה חופשי, ולכן אף פעם אין פתרון יחיד, וזה פוסל את (ב) ו־(ג).`,
+          h: 'דרגה = מספר השורות ⇒ אין שורת סתירה.',
+          s: INV },
+        { q: `לאילו ${m('k')} מתקיים ${m('rank(A) = 2')}?<br>${m(`A = ${mat([[1, 2, 1], [2, 'k', 2], [1, 2, 'k']])}`)}`,
+          o: [m('k = 1 או k = 4'), m('רק k = 4'), m('רק k = 1'), `לאף ${m('k')}`],
+          a: 0,
+          e: `${m('R<sub>2</sub> − 2R<sub>1</sub>')} נותן ${m('(0, k − 4, 0)')}, ו־${m('R<sub>3</sub> − R<sub>1</sub>')} נותן ${m('(0, 0, k − 1)')}. כש־${m('k = 4')} השורה השנייה מתאפסת, וכש־${m('k = 1')} השלישית. בשני המקרים הדרגה 2. בכל ${m('k')} אחר הדרגה 3.`,
+          h: 'דרגו ובדקו מתי שורה מתאפסת.',
+          s: INV },
+        { q: `${m('A ∈ M<sub>3×5</sub>(ℝ)')}, ולממ״ל ${m('AX = 0')} יש בדיוק 3 משתנים חופשיים. מהי ${m('rank(A)')}?`,
+          o: [m('2'), m('3'), m('1'), m('5')],
+          a: 0,
+          e: `משתנים חופשיים = מספר העמודות פחות הדרגה: ${m('5 − rank(A) = 3')}, ולכן ${m('rank(A) = 2')}.`,
+          h: 'n − rank = מספר המשתנים החופשיים.',
+          s: INV },
+        { q: `מהי הצורה המדורגת הקנונית של ${m(mat([[2, 4, 2], [1, 3, 2]]))}?`,
+          o: [m(mat([[1, 0, -1], [0, 1, 1]])), m(mat([[1, 2, 1], [0, 1, 1]])), m(mat([[1, 0, 1], [0, 1, 1]])), m(mat([[1, 0, -1], [0, 1, -1]]))],
+          a: 0,
+          e: `${m('R<sub>1</sub> → ½R<sub>1</sub>')}: ${m('(1, 2, 1)')}. ${m('R<sub>2</sub> − R<sub>1</sub>')}: ${m('(0, 1, 1)')}. ${m('R<sub>1</sub> − 2R<sub>2</sub>')}: ${m('(1, 0, −1)')}. (ב) מדורגת, אבל לא קנונית: מעל האיבר המוביל השני יש 2.`,
+          h: 'קנונית: מעל ומתחת לכל 1 מוביל יש אפסים.',
+          s: INV },
       ]},
       { id: 'la-5', emo: '🤖', name: 'רובוט המטריצות', topic: 'פעולות על מטריצות ושחלוף', qs: [
         { q: `${m('A ∈ M<sub>2×3</sub>')} ו־${m('B ∈ M<sub>3×4</sub>')}. מה הגודל של ${m('AB')}?`,
@@ -515,6 +540,36 @@ const COURSES = {
           e: `מבפנים החוצה: ${m('C·v = (0, 3)<sup>t</sup>')}, ${m('B·(0,3)<sup>t</sup> = (6, 3, 6)<sup>t</sup>')}, ו־${m('A·(6,3,6)<sup>t</sup> = (6, 0, 3)<sup>t</sup>')}. (ב) הוא השלב שלפני הכפל ב־${m('A')}.`,
           h: 'חשבו מבפנים החוצה: כל פעם מטריצה כפול וקטור.',
           s: 'תשפ״ה ב, בוחן לדוגמה, שאלה 10 (במקור שאלה פתוחה)' },
+        { q: `${m(`A = ${mat([[1, 1], [0, 1]])}`)}. מהי ${m('A<sup>10</sup>')}?`,
+          o: [m(mat([[1, 10], [0, 1]])), m(mat([[1, 1], [0, 1]])), m(mat([[1, 1024], [0, 1]])), m(mat([[10, 10], [0, 10]]))],
+          a: 0,
+          e: `${m(`A<sup>2</sup> = ${mat([[1, 2], [0, 1]])}`)}, ${m(`A<sup>3</sup> = ${mat([[1, 3], [0, 1]])}`)}, ובכל כפל האיבר הימני העליון גדל ב־1. לכן ${m(`A<sup>n</sup> = ${mat([[1, 'n'], [0, 1]])}`)}.`,
+          h: 'חשבו A² ו־A³ וחפשו חוקיות.',
+          s: INV },
+        { q: `${m(`A = ${mat([[1, 2], [3, 4]])}`)}, ${m(`B = ${mat([[0, 1], [1, 0]])}`)}. מהי ${m('AB − BA')}?`,
+          o: [m(mat([[-1, -3], [3, 1]])), m(mat([[0, 0], [0, 0]])), m(mat([[1, 3], [-3, -1]])), m(mat([[-1, 3], [-3, 1]]))],
+          a: 0,
+          e: `${m(`AB = ${mat([[2, 1], [4, 3]])}`)} (העמודות מתחלפות), ${m(`BA = ${mat([[3, 4], [1, 2]])}`)} (השורות מתחלפות). ההפרש ${m(mat([[-1, -3], [3, 1]]))}. טעות נפוצה: להניח ש־${m('AB = BA')}.`,
+          h: 'כפל מימין ב־B מחליף עמודות, ומשמאל מחליף שורות.',
+          s: INV },
+        { q: `${m('A ∈ M<sub>2×2</sub>(ℝ)')} ו־${m('A<sup>2</sup> = 0')}. מה בהכרח נכון?`,
+          o: [m('A = 0'), `${m('A')} אינה הפיכה`, `${m('A')} סימטרית`, `יש ב־${m('A')} שורת אפסים`],
+          a: 1,
+          e: `אם ${m('A')} הפיכה, כופלים את ${m('A<sup>2</sup> = 0')} ב־${m('A<sup>−1</sup>')} ומקבלים ${m('A = 0')}, סתירה. ${m(mat([[0, 1], [0, 0]]))} פוסלת את (א) ו־(ג), ו־${m(mat([[1, 1], [-1, -1]]))} פוסלת את (ד).`,
+          h: 'נסו A = (0 1; 0 0).',
+          s: INV },
+        { q: `${m('A ∈ M<sub>2×3</sub>')}, ${m('B ∈ M<sub>3×2</sub>')}. איזו מטריצה <b>אינה</b> מוגדרת?`,
+          o: [m('A + B'), m('A + B<sup>t</sup>'), m('AB + I<sub>2</sub>'), m('BA − I<sub>3</sub>')],
+          a: 0,
+          e: `${m('A')} היא ${m('2×3')} ו־${m('B')} היא ${m('3×2')}: אי אפשר לחבר מטריצות בגדלים שונים. ${m('B<sup>t</sup>')} היא ${m('2×3')}, ${m('AB')} היא ${m('2×2')}, ו־${m('BA')} היא ${m('3×3')}.`,
+          h: 'חיבור דורש אותו גודל בדיוק.',
+          s: INV },
+        { q: `${m('A, B ∈ M<sub>n×n</sub>(ℝ)')}. מה בהכרח נכון?`,
+          o: [m('(A + B)<sup>2</sup> = A<sup>2</sup> + 2AB + B<sup>2</sup>'), m('(AB)<sup>t</sup> = A<sup>t</sup>B<sup>t</sup>'), m('(A + B)<sup>t</sup> = A<sup>t</sup> + B<sup>t</sup>'), `אם ${m('AB = 0')} אז ${m('A = 0')} או ${m('B = 0')}`],
+          a: 2,
+          e: `שחלוף של סכום הוא סכום השחלופים. (א) נכון רק אם ${m('AB = BA')}, כי ${m('(A + B)<sup>2</sup> = A<sup>2</sup> + AB + BA + B<sup>2</sup>')}. ב־(ב) הסדר מתהפך: ${m('B<sup>t</sup>A<sup>t</sup>')}. (ד) נופלת עם ${m(mat([[0, 1], [0, 0]]))} בריבוע.`,
+          h: 'במטריצות, AB לא תמיד שווה ל־BA.',
+          s: INV },
       ]},
       { id: 'la-6', emo: '👹', name: 'שד ההופכית', topic: 'מטריצה הפוכה ומשוואות מטריצות', qs: [
         { q: `מהי ההופכית של ${m(mat([[2, 0], [0, 5]]))}?`,
@@ -771,12 +826,84 @@ const COURSES = {
           s: BK(10) },
       ]},
       { id: 'calc-2', emo: '🐺', name: 'זאב הסדרות', topic: 'גבולות של סדרות', qs: [
-        { q: `למה שווה ${m(`${lim('n→∞')} ${fr('2n + 1', 'n + 3')}`)}?`,
-          o: [m('2'), m(fr(1, 3)), m('1'), m('∞')],
+        { q: `${m(`a<sub>n</sub> = ${fr('(n<sup>2</sup> + 1)', '2n<sup>3</sup> + 1')} + ${fr('(n<sup>2</sup> + 2)', '2n<sup>3</sup> + 2')} + ⋯ + ${fr('(n<sup>2</sup> + n)', '2n<sup>3</sup> + n')}`)}<br>(${m('n')} מחוברים). מהו ${m(`${lim('n→∞')} a<sub>n</sub>`)}?`,
+          o: [m('1'), m('∞'), m(fr(1, 2)), m('0'), 'לא קיים במובן הרחב'],
+          a: 2,
+          e: `כל מחובר בין ${m(fr('n<sup>2</sup> + 1', '2n<sup>3</sup> + n'))} ל־${m(fr('n<sup>2</sup> + n', '2n<sup>3</sup> + 1'))}. כופלים ב־${m('n')} מחוברים: שני החסמים שואפים ל־${m(fr(1, 2))}, ולפי הסנדוויץ' גם ${m('a<sub>n</sub>')}.`,
+          h: 'סנדוויץ\': המחובר הקטן ביותר והגדול ביותר, כפול n.',
+          s: BK(43) },
+        { q: `${m(`a<sub>n</sub> = ${fr('(−1)<sup>n</sup> n', 'n<sup>2</sup> + 1')} + √(${fr('4·3<sup>n</sup> + n<sup>3</sup>', '3<sup>n</sup> + 2<sup>n</sup>')})`)}. מהו ${m(`${lim('n→∞')} a<sub>n</sub>`)}?`,
+          o: [m('4'), m('2'), m('√2'), m('1')],
+          a: 1,
+          e: `המחובר הראשון: חסומה ${m('(−1)<sup>n</sup>')} כפול ${m(`${fr('n', 'n<sup>2</sup> + 1')} → 0`)}, ולכן שואף ל־0. בשני מחלקים ב־${m('3<sup>n</sup>')}: ${m(`${fr(`4 + ${fr('n<sup>3</sup>', '3<sup>n</sup>')}`, `1 + (${fr(2, 3)})<sup>n</sup>`)} → 4`)}, והשורש שואף ל־2.`,
+          h: 'חלקו בגורם הדומיננטי, 3 בחזקת n.',
+          s: BK(26) },
+        { q: `למה שווה ${m(`${lim('n→∞')} ${fr('2<sup>n</sup> + n<sup>2</sup> + sin(8n)', '3(2<sup>n</sup> + 1) + 5n<sup>2</sup> + sin(n)')}`)}?`,
+          o: [m('0'), m(fr(1, 3)), m(fr(1, 5)), m('∞'), 'אין גבול במובן הרחב'],
+          a: 1,
+          e: `הגורם הדומיננטי הוא ${m('2<sup>n</sup>')} (גדל מהר יותר מ־${m('n<sup>2</sup>')}). מחלקים ב־${m('2<sup>n</sup>')}: ${m(`${fr(1, 3)}`)}. טעות נפוצה: לחשוב ש־${m('n<sup>2</sup>')} דומיננטי, וכך מקבלים ${m(fr(1, 5))}.`,
+          h: 'מה גדל מהר יותר: 2 בחזקת n או n בריבוע?',
+          s: BK(50) + ' (בלי אחת האפשרויות)' },
+        { q: `למה שווה ${m(`${lim('n→∞')} ${fr('3n + 2 arctan(n)', '√(4n<sup>2</sup> + 5n + 6)')}`)}?`,
+          o: [m('0'), m(fr(3, 4)), m(fr(3, 2)), m(fr(1, 2)), m('∞')],
+          a: 2,
+          e: `${m('arctan(n)')} חסומה, אז ${m(`${fr('2 arctan(n)', 'n')} → 0`)}. מחלקים ב־${m('n')}: ${m(`${fr(3, '√4')} = ${fr(3, 2)}`)}.`,
+          h: 'arctan חסומה.',
+          s: BK(48) + ' (בלי חלק מהאפשרויות)' },
+        { q: `מהו ${m(`L = ${lim('n→∞')} (√(4n<sup>2</sup> + 8n) − √(4n<sup>2</sup> − 8n))`)}?`,
+          o: [m('∞'), m('0'), m('4'), m('2'), 'הגבול אינו קיים'],
+          a: 2,
+          e: `כופלים בצמוד: ${m(`${fr('16n', '√(4n<sup>2</sup> + 8n) + √(4n<sup>2</sup> − 8n)')}`)}. המכנה בערך ${m('4n')}, ולכן ${m('L = 4')}.`,
+          h: 'כפלו בצמוד.',
+          s: BK(53) + ' (בלי חלק מהאפשרויות)' },
+        { q: `${m('a<sub>1</sub> = 6')}, ${m('a<sub>n+1</sub> = √(3a<sub>n</sub> + 4)')}. מה נכון?`,
+          o: [`הסדרה יורדת, ו־${m('a<sub>n</sub> → 4')}`, `הסדרה עולה, ו־${m('a<sub>n</sub> → 4')}`, `הסדרה יורדת, ו־${m('a<sub>n</sub> → −1')}`, 'הסדרה אינה מונוטונית'],
           a: 0,
-          e: `מחלקים מונה ומכנה ב־${m('n')}: ${m(`${fr(`2 + ${fr(1, 'n')}`, `1 + ${fr(3, 'n')}`)} → 2`)}.`,
-          h: 'חלקו בחזקה הגבוהה ביותר של n.',
-          s: INV },
+          e: `גבול אפשרי: ${m('L = √(3L + 4)')}, כלומר ${m('L<sup>2</sup> − 3L − 4 = 0')}, ו־${m('L = 4')} (הגבול לא שלילי). ${m('a<sub>2</sub> = √22 < 6')}, וכל עוד ${m('a<sub>n</sub> > 4')} גם ${m('a<sub>n+1</sub> > 4')} ו־${m('a<sub>n+1</sub> < a<sub>n</sub>')}. יורדת וחסומה מלמטה ב־4.`,
+          h: 'מצאו את הגבול האפשרי והשוו את a₁ אליו.',
+          s: BK(69) },
+        { q: `${m('a<sub>1</sub> = 1')}, ${m(`a<sub>n+1</sub> = ${fr('3a<sub>n</sub>', '1 + a<sub>n</sub>')}`)}. מהו ${m(`${lim('n→∞')} a<sub>n</sub>`)}?`,
+          o: [m('2'), m('0'), m('3'), m(fr(3, 2))],
+          a: 0,
+          e: `גבול אפשרי: ${m(`L = ${fr('3L', '1 + L')}`)}, ולכן ${m('L = 0')} או ${m('L = 2')}. הסדרה מתחילה ב־1, עולה (${m(`a<sub>2</sub> = ${fr(3, 2)}`)}) וחסומה ב־2, ולכן ${m('L = 2')}.`,
+          h: 'יש שני גבולות אפשריים. איזה מתאים לסדרה עולה שמתחילה ב־1?',
+          s: BK(71) },
+        { q: `${m(`a<sub>1</sub> = ${fr(1, 4)}`)}, ${m(`a<sub>n+1</sub> = (a<sub>n</sub> + ${fr(1, 2)})<sup>2</sup>`)}. מה בהכרח נכון?`,
+          o: [`מתכנסת ל־0`, `מתכנסת ל־${m(fr(1, 4))}`, `מתכנסת ל־${m(fr(1, 2))}`, 'מתכנסת ל־2', 'אינה מתכנסת'],
+          a: 4,
+          e: `אם ${m('a<sub>n</sub> → L')}, אז ${m(`L = (L + ${fr(1, 2)})<sup>2</sup>`)}, כלומר ${m(`L<sup>2</sup> = −${fr(1, 4)}`)}, ואין פתרון ממשי. לכן הסדרה לא מתכנסת.`,
+          h: 'הניחו שיש גבול L והציבו בנוסחת הנסיגה.',
+          s: BK(76) },
+        { q: `${m('(a<sub>n</sub>)')} עולה, ${m('(b<sub>n</sub>)')} יורדת, ו־${m('a<sub>n</sub> ≤ b<sub>n</sub>')} לכל ${m('n')}. מה בהכרח נכון?`,
+          o: [`${m('(a<sub>n</sub> − b<sub>n</sub>)')} יורדת`, 'שתי הסדרות מתכנסות', `${m('(a<sub>n</sub>)')} מתכנסת, ו־${m('(b<sub>n</sub>)')} לא בהכרח`, 'שתי הסדרות מתכנסות לאותו גבול'],
+          a: 1,
+          e: `${m('a<sub>n</sub> ≤ b<sub>n</sub> ≤ b<sub>1</sub>')}: ${m('(a<sub>n</sub>)')} עולה וחסומה מלמעלה, ולכן מתכנסת. ${m('b<sub>n</sub> ≥ a<sub>n</sub> ≥ a<sub>1</sub>')}: ${m('(b<sub>n</sub>)')} יורדת וחסומה מלמטה. הגבולות לא חייבים להיות שווים, למשל ${m('a<sub>n</sub> = 0, b<sub>n</sub> = 1')}.`,
+          h: 'מונוטונית וחסומה ⇒ מתכנסת.',
+          s: BK(70) },
+        { q: `${m('a<sub>n</sub> ≤ c<sub>n</sub> ≤ b<sub>n</sub>')} לכל ${m('n')}, ${m('a<sub>n</sub> → L')} ו־${m('b<sub>n</sub> → L<sup>2</sup>')}. מה בהכרח נכון?`,
+          o: [`אם ${m('L = 1')} אז ${m('c<sub>n</sub> → 1')}`, m(`L ≤ ${lim('n→∞')} c<sub>n</sub> ≤ L<sup>2</sup>`), `${m('c<sub>n</sub> → 0')} אם ורק אם ${m('L = 0')}`, `${m('c<sub>n</sub> → 1')} אם ורק אם ${m('L = 1')}`, m(`${fr('b<sub>n</sub>', 'a<sub>n</sub>')} → L`)],
+          a: 0,
+          e: `כש־${m('L = 1')} שני החסמים שואפים ל־1, ולפי הסנדוויץ' ${m('c<sub>n</sub> → 1')}. ב־(ב) הגבול של ${m('c<sub>n</sub>')} לא חייב להיות קיים. ב־(ד), עם ${m('L = −1')}: ${m('a<sub>n</sub> → −1, b<sub>n</sub> → 1')}, ו־${m('c<sub>n</sub>')} יכולה לשאוף ל־1.`,
+          h: 'סנדוויץ\' עובד רק כששני החסמים שואפים לאותו גבול.',
+          s: BK(44) },
+        { q: `${m('a<sub>n</sub> → ∞')}. איזו סדרה <b>לא</b> שואפת לאינסוף?`,
+          o: [m('b<sub>n</sub> = a<sub>2n</sub>'), m('c<sub>n</sub> = n(√(n + 1) − √n)'), m('d<sub>n</sub> = (2 − (−1)<sup>n</sup>)√n'), m(`e<sub>n</sub> = ${fr('n', 'n<sup>2</sup> + √n + 1')}`), 'כולן שואפות לאינסוף'],
+          a: 3,
+          e: `${m(`e<sub>n</sub> ≈ ${fr('n', 'n<sup>2</sup>')} → 0`)}. לעומת זאת ${m(`c<sub>n</sub> = ${fr('n', '√(n + 1) + √n')} ≈ ${fr('√n', 2)} → ∞`)}, ו־${m('d<sub>n</sub> ≥ √n → ∞')}.`,
+          h: 'בכל סדרה, מה הגורם הדומיננטי?',
+          s: BK(51) },
+        { q: `${m(`a<sub>n</sub> = (1 − ${fr(2, 'n<sup>2</sup>')})<sup>n</sup>`)}. מהו ${m(`${lim('n→∞')} a<sub>n</sub>`)}?`,
+          o: [m('e<sup>−2</sup>'), m('e<sup>2</sup>'), m('0'), m('1')],
+          a: 3,
+          e: `מקרה ${m('1<sup>∞</sup>')}: ${m(`e<sup>lim n·(−2/n²)</sup> = e<sup>lim (−2/n)</sup> = e<sup>0</sup> = 1`)}. טעות נפוצה: לענות ${m('e<sup>−2</sup>')}, שהיה נכון עם חזקה ${m('n<sup>2</sup>')}.`,
+          h: `${m('lim f<sup>g</sup> = e<sup>lim g(f − 1)</sup>')}.`,
+          s: BK(99) },
+        { q: `${m('a<sub>n</sub> → ∞')}. מה <b>לא</b> ייתכן?`,
+          o: [m(`${lim('n→∞')} (1 + ${fr(1, 'a<sub>n</sub>')})<sup>a<sub>n</sub></sup> = 1`), `${m(`${lim('n→∞')} (a<sub>n+1</sub> − a<sub>n</sub>)`)} לא קיים במובן הרחב`, m(`${lim('n→∞')} (a<sub>n+1</sub> − a<sub>n</sub>) = ∞`), m(`${lim('n→∞')} <sup>n</sup>√a<sub>n</sub> = e`), m(`${lim('n→∞')} ${fr('a<sub>n+1</sub>', 'a<sub>n</sub>')} = ∞`)],
+          a: 0,
+          e: `כש־${m('a<sub>n</sub> → ∞')}, תמיד ${m('(1 + 1/a<sub>n</sub>)<sup>a<sub>n</sub></sup> → e')}, אז הגבול לא יכול להיות 1. לשאר יש דוגמאות: (ב) ${m('n(2 + (−1)<sup>n</sup>)')}, (ג) ${m('n<sup>2</sup>')}, (ד) ${m('e<sup>n</sup>')}, (ה) ${m('n<sup>n</sup>')}.`,
+          h: 'זה הגבול המוכר של e.',
+          s: BK(102) },
         { q: `${m('a<sub>n</sub> = √n (√(n + 9) − √(n + 1))')}. למה שווה ${m(`${lim('n→∞')} a<sub>n</sub>`)}?`,
           o: [m('∞'), m('0'), m('8'), m('4')],
           a: 3,
@@ -1197,15 +1324,31 @@ const SHEETS = {
   }
 }
 
+// ---------- Question ids (for the mistakes notebook, R13) ----------
+// The id comes from the question text, so it stays the same when the order of questions changes.
+const QBYID = {};
+function hashText(s) {
+  let h = 0;
+  for (let k = 0; k < s.length; k++) h = (h * 31 + s.charCodeAt(k)) | 0;
+  return 'q' + (h >>> 0).toString(36);
+}
+for (const key of ['la', 'calc']) {
+  for (const b of COURSES[key].bosses) {
+    if (b.mixed) continue;
+    for (const q of b.qs) { q.id = hashText(q.q + '|' + q.o.join('|')); QBYID[q.id] = q; }
+  }
+}
+
 // ---------- Saved progress (localStorage) ----------
 const SAVE_KEY = 'bossGame.v1';
-let save = { coins: 0, bonus: { fifty: 0, hint: 0, skip: 0 }, beaten: [], hard: [], cycle: {} };
+let save = { coins: 0, bonus: { fifty: 0, hint: 0, skip: 0 }, beaten: [], hard: [], cycle: {}, mistakes: { la: [], calc: [] } };
 try {
   const raw = localStorage.getItem(SAVE_KEY);
   if (raw) save = Object.assign(save, JSON.parse(raw));
 } catch (e) { /* no saved data, or storage is blocked */ }
 if (!save.cycle) save.cycle = {};
 if (!save.hard) save.hard = [];
+if (!save.mistakes) save.mistakes = { la: [], calc: [] };
 function store() {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* ignore */ }
 }
@@ -1230,7 +1373,7 @@ function resetClick() {
     return;
   }
   try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
-  save = { coins: 0, bonus: { fifty: 0, hint: 0, skip: 0 }, beaten: [], hard: [], cycle: {} };
+  save = { coins: 0, bonus: { fifty: 0, hint: 0, skip: 0 }, beaten: [], hard: [], cycle: {}, mistakes: { la: [], calc: [] } };
   showStart();
 }
 
@@ -1265,7 +1408,7 @@ function showMap() {
       <span class="state">${beaten ? '✅' : open ? '⚔️' : '🔒'}${save.hard.includes(b.id) ? '🔥' : ''}</span>`;
     if (open) btn.onclick = () => startBattle(i);
     list.appendChild(btn);
-    if (beaten) {   // hard mode opens after the boss is beaten (R9)
+    if (beaten && !b.notebook) {   // hard mode opens after the boss is beaten (R9)
       const hb = document.createElement('button');
       hb.className = 'hardBtn';
       hb.textContent = `🔥 מצב קשה: ${HARD_HP} תשובות נכונות`;
@@ -1273,7 +1416,28 @@ function showMap() {
       list.appendChild(hb);
     }
   });
+  const n = mistakeIds().length;
+  const nb = $('notebookBtn');
+  nb.innerHTML = n ? `<span class="emo">📕</span>מחברת טעויות (${n})` : '<span class="emo">📕</span>מחברת הטעויות ריקה';
+  nb.disabled = n === 0;
   show('map');
+}
+
+// ---------- Mistakes notebook (R13) ----------
+function mistakeIds() {
+  return save.mistakes[course].filter(id => QBYID[id]);   // skip ids of questions that were removed
+}
+
+function startNotebook() {
+  const ids = mistakeIds();
+  if (!ids.length) return;
+  const boss = { emo: '📕', name: 'מחברת טעויות', qs: ids.map(id => QBYID[id]) };
+  fight = { notebook: true, boss, hp: ids.length, max: ids.length, hearts: HEARTS, queue: ids.map((_, k) => k) };
+  $('openFormulas').hidden = !SHEETS[course];
+  $('bonusRow').hidden = true;   // no bonuses in the notebook
+  show('battle');
+  drawStatus();
+  nextQuestion();
 }
 
 // ---------- Shop (R4) ----------
@@ -1342,6 +1506,7 @@ function startBattle(i, hard = false) {
   }
   const hp = hard ? HARD_HP : i + 1;
   fight = { i, boss, hard, hp, max: hp, hearts: HEARTS, cyc };
+  $('bonusRow').hidden = false;
   $('openFormulas').hidden = !SHEETS[course];   // only a course with a formula sheet shows the button
   show('battle');
   drawStatus();
@@ -1352,15 +1517,19 @@ function drawStatus() {
   $('bBoss').textContent = fight.boss.emo;
   $('bName').textContent = fight.boss.name + (fight.hard ? ' · 🔥 מצב קשה' : '');
   $('hpFill').style.width = (100 * fight.hp / fight.max) + '%';
-  $('hpText').textContent = `חיים: ${fight.hp} / ${fight.max}`;
-  $('hearts').textContent = '❤️'.repeat(fight.hearts) + '🖤'.repeat(HEARTS - fight.hearts);
+  $('hpText').textContent = fight.notebook ? (fight.hp === 1 ? 'נשארה שאלה אחת' : `נשארו ${fight.hp} שאלות`) : `חיים: ${fight.hp} / ${fight.max}`;
+  $('hearts').textContent = fight.notebook ? '' : '❤️'.repeat(fight.hearts) + '🖤'.repeat(HEARTS - fight.hearts);
 }
 
 function nextQuestion() {
-  const cyc = fight.cyc;
-  fight.qi = cyc.order[cyc.pos % cyc.order.length];
-  cyc.pos = (cyc.pos + 1) % cyc.order.length;
-  store();
+  if (fight.notebook) {
+    fight.qi = fight.queue[0];   // the notebook goes through its own queue
+  } else {
+    const cyc = fight.cyc;
+    fight.qi = cyc.order[cyc.pos % cyc.order.length];
+    cyc.pos = (cyc.pos + 1) % cyc.order.length;
+    store();
+  }
   const q = fight.boss.qs[fight.qi];
   $('qText').innerHTML = q.q;
   $('feedback').hidden = true;
@@ -1427,17 +1596,29 @@ function answer(k) {
   fight.answered = true;
   drawBonuses();
   const right = k === q.a;
+  const book = save.mistakes[course];
   if (right) {
     fight.hp--;
     replay($('bBoss'), 'hit');
+    if (fight.notebook) {   // answered right: out of the notebook
+      save.mistakes[course] = book.filter(id => id !== q.id);
+      fight.queue.shift();
+    }
   } else {
     buttons[k].classList.add('wrong');
-    fight.hearts--;
     replay(document.body, 'hurt');
+    if (fight.notebook) {
+      fight.queue.push(fight.queue.shift());   // comes back after the others, no heart lost
+    } else {
+      fight.hearts--;
+      if (!book.includes(q.id)) book.push(q.id);   // into the notebook
+    }
   }
+  store();
   drawStatus();
   const fb = $('feedback');
-  fb.innerHTML = `<div class="title">${right ? '✅ נכון! פגעת בבוס' : `❌ לא נכון. התשובה הנכונה: ${LETTERS[q.a]}`}</div>
+  const good = fight.notebook ? '✅ נכון! השאלה יצאה מהמחברת' : '✅ נכון! פגעת בבוס';
+  fb.innerHTML = `<div class="title">${right ? good : `❌ לא נכון. התשובה הנכונה: ${LETTERS[q.a]}`}</div>
     <div>${q.e}</div><div class="src">מקור: ${q.s}</div>
     <div class="row" style="margin-top:10px"><button class="btn" id="next">המשך ←</button></div>`;
   fb.hidden = false;
@@ -1446,6 +1627,9 @@ function answer(k) {
 }
 
 function afterAnswer() {
+  if (fight.notebook && fight.hp <= 0) {
+    return endScreen('📕✅', 'המחברת ריקה!', 'ענית נכון על כל השאלות שטעית בהן.', [['למפה', showMap]]);
+  }
   if (fight.hp <= 0) return win();
   if (fight.hearts <= 0) return lose();
   nextQuestion();
@@ -1517,6 +1701,7 @@ $('shade').onclick = closeFormulas;
 $('startShop').onclick = () => showShop(showStart);
 $('resetBtn').onclick = resetClick;
 $('mapShop').onclick = () => showShop(showMap);
+$('notebookBtn').onclick = startNotebook;
 $('shopBack').onclick = () => { $('shopMsg').textContent = ''; shopReturn(); };
 $('useFifty').onclick = useFifty;
 $('useHint').onclick = useHint;
