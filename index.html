@@ -1801,9 +1801,15 @@ function drawChips(boxId, values, key, label) {
 }
 
 // Picks questions in turns from each chosen topic, so every topic gets its share.
+// Inside each topic, real questions (past quizzes and the booklet) come first;
+// invented ones are used only when that topic has no real questions left.
 function pickExamQuestions() {
-  const pools = examBosses().filter(b => examPick.topics.includes(b.id))
-    .map(b => shuffle(b.qs.map(q => ({ q, topic: b.topic }))));
+  const pools = examBosses().filter(b => examPick.topics.includes(b.id)).map(b => {
+    const items = q => ({ q, topic: b.topic });
+    const real = shuffle(b.qs.filter(q => q.s !== INV).map(items));
+    const inv = shuffle(b.qs.filter(q => q.s === INV).map(items));
+    return [...inv, ...real];   // pop() takes from the end: real first
+  });
   const out = [];
   while (out.length < examPick.count && pools.some(p => p.length)) {
     for (const p of shuffle(pools)) if (p.length && out.length < examPick.count) out.push(p.pop());
