@@ -101,6 +101,39 @@
   .item .btn:disabled { opacity: .4; cursor: default; }
   .msg { text-align: center; min-height: 1.5em; color: var(--gold); }
 
+  /* Exam (R14) */
+  .big.half { flex: 1; margin: 6px 0; padding: 14px 8px; font-size: 1.05em; }
+  .big.half .emo { font-size: 1.6em; }
+  .big:disabled { opacity: .5; cursor: default; }
+  h3 { margin: 16px 0 8px; font-size: 1.05em; color: var(--gold); }
+  .tpick { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin: 6px 0; border-radius: 12px; background: var(--card); cursor: pointer; }
+  .tpick input { width: 22px; height: 22px; accent-color: var(--accent); }
+  .tpick .cnt { color: var(--muted); font-size: .85em; margin-inline-start: auto; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { padding: 10px 14px; border-radius: 12px; background: var(--card2); min-width: 54px; }
+  .chip.sel { background: var(--accent); font-weight: bold; }
+  .timer { font-weight: bold; font-size: 1.15em; color: var(--gold); white-space: nowrap; }
+  .timer.low { color: var(--bad); }
+  .qnav { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+  .qnav button { width: 40px; height: 40px; border-radius: 10px; background: var(--card2); }
+  .qnav button.done { background: #4a3590; }
+  .qnav button.cur { outline: 2px solid var(--gold); }
+  .qhead { color: var(--muted); font-size: .9em; margin-bottom: 4px; }
+  .opt.chosen { border-color: var(--accent); background: #3d2c75; }
+  .bar { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+  .bar .lbl2 { flex: 0 0 42%; font-size: .9em; }
+  .bar .track { flex: 1; height: 12px; background: #120a24; border-radius: 6px; overflow: hidden; }
+  .bar .fill { height: 100%; background: var(--good); }
+  .bar .num { font-size: .85em; color: var(--muted); min-width: 3em; text-align: left; }
+  .rev { background: var(--card); border-radius: 16px; padding: 14px; margin: 12px 0; line-height: 1.7; }
+  .rev .qtext { margin-bottom: 8px; }
+  .modal { position: fixed; inset: 0; z-index: 50; background: rgba(8, 4, 20, .75); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .modal[hidden] { display: none; }
+  .modal .mbox { background: var(--card); border: 2px solid var(--gold); border-radius: 18px; padding: 20px 16px; max-width: 360px; width: 100%; text-align: center; }
+  .modal h2 { margin: 6px 0; }
+  .modal .sub { margin-bottom: 16px; }
+  .opt.late { border-color: var(--gold); background: #3d3412; }
+
   /* Formula sheet */
   .shade { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 10; }
   .drawer {
@@ -161,8 +194,73 @@
       <span class="coins">🪙 <span id="mapCoins">0</span></span>
     </div>
     <h2 id="mapTitle"></h2>
-    <button class="big" id="notebookBtn"></button>
+    <div class="row">
+      <button class="big half" id="examBtn"><span class="emo">📝</span>מבחן</button>
+      <button class="big half" id="notebookBtn"></button>
+    </div>
     <div id="bossList"></div>
+  </section>
+
+  <!-- Screen 6: exam setup (R14) -->
+  <section id="examSetup" hidden>
+    <div class="topbar">
+      <button class="btn gray" id="examSetupBack">→ חזרה</button>
+    </div>
+    <h2>📝 מבחן</h2>
+    <p class="sub">בוחרים נושאים, מספר שאלות וזמן. במבחן אין רמזים, בונוסים או הסברים. הכול מגיע בסוף.</p>
+    <h3>נושאים</h3>
+    <div id="examTopics"></div>
+    <div class="row"><button class="btn gray" id="examAll">בחר הכול</button><button class="btn gray" id="examNone">נקה</button></div>
+    <h3>מספר שאלות</h3>
+    <div class="chips" id="examCount"></div>
+    <h3>זמן</h3>
+    <div class="chips" id="examTime"></div>
+    <p class="msg" id="examMsg"></p>
+    <button class="big" id="examStart"><span class="emo">⏱️</span>התחל מבחן</button>
+  </section>
+
+  <!-- Screen 7: exam (R14) -->
+  <section id="exam" hidden>
+    <div class="topbar">
+      <span class="timer" id="examTimer"></span>
+      <button class="btn gray" id="examFormulas">📜 נוסחאות</button>
+      <button class="btn" id="examFinish">סיימתי ✔</button>
+    </div>
+    <div class="qnav" id="examNav"></div>
+    <div class="qcard">
+      <div class="qhead" id="examQNum"></div>
+      <div class="qtext" id="examQText"></div>
+      <div class="opts" id="examOpts"></div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn gray" id="examPrev">→ הקודמת</button>
+      <button class="btn gray" id="examNext">הבאה ←</button>
+    </div>
+    <div class="feedback" id="examConfirm" hidden></div>
+    <div class="modal" id="timeUpBox" hidden>
+      <div class="mbox">
+        <div class="endEmo" style="margin:0">⏰</div>
+        <h2>הזמן נגמר!</h2>
+        <p class="sub" id="timeUpText"></p>
+        <div class="row">
+          <button class="btn" id="timeGoOn">להמשיך לפתור</button>
+          <button class="btn gray" id="timeSolutions">לפתרונות</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Screen 8: exam result and review (R14) -->
+  <section id="examResult" hidden>
+    <div class="endEmo" id="resEmo"></div>
+    <h1 id="resScore"></h1>
+    <p class="sub" id="resText"></p>
+    <div id="resTopics"></div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn" id="resReview">עבור על המבחן</button>
+      <button class="btn gray" id="resMap">למפה</button>
+    </div>
+    <div id="resList" hidden></div>
   </section>
 
   <!-- Screen 5: shop -->
@@ -1651,6 +1749,225 @@ function closeFormulas() {
   $('shade').hidden = true;
 }
 
+// ---------- Full exam (R14) ----------
+const EXAM_COUNTS = [5, 10, 15, 20];
+const EXAM_MINUTES = [5, 15, 30, 60, 120, 0];   // 0 = no time limit
+let examPick = { topics: [], count: 10, minutes: 30 };
+let exam = null;
+
+function examBosses() {
+  return COURSES[course].bosses.filter(b => !b.mixed);
+}
+
+function showExamSetup() {
+  const bosses = examBosses();
+  examPick.topics = bosses.map(b => b.id);   // all topics checked at the start
+  const list = $('examTopics');
+  list.innerHTML = '';
+  for (const b of bosses) {
+    const row = document.createElement('label');
+    row.className = 'tpick';
+    row.innerHTML = `<input type="checkbox" checked value="${b.id}"><span>${b.emo} ${b.topic}</span><span class="cnt">${b.qs.length}</span>`;
+    row.querySelector('input').onchange = readTopics;
+    list.appendChild(row);
+  }
+  drawChips('examCount', EXAM_COUNTS, 'count', n => `${n}`);
+  drawChips('examTime', EXAM_MINUTES, 'minutes', n => n === 0 ? '♾️ ללא הגבלה' : n < 60 ? `${n} דק׳` : n === 60 ? 'שעה' : 'שעתיים');
+  $('examMsg').textContent = '';
+  show('examSetup');
+}
+
+function readTopics() {
+  examPick.topics = [...$('examTopics').querySelectorAll('input:checked')].map(i => i.value);
+  $('examMsg').textContent = '';
+}
+
+function setAllTopics(on) {
+  for (const i of $('examTopics').querySelectorAll('input')) i.checked = on;
+  readTopics();
+}
+
+function drawChips(boxId, values, key, label) {
+  const box = $(boxId);
+  box.innerHTML = '';
+  for (const v of values) {
+    const c = document.createElement('button');
+    c.className = 'chip' + (examPick[key] === v ? ' sel' : '');
+    c.textContent = label(v);
+    c.onclick = () => { examPick[key] = v; drawChips(boxId, values, key, label); };
+    box.appendChild(c);
+  }
+}
+
+// Picks questions in turns from each chosen topic, so every topic gets its share.
+function pickExamQuestions() {
+  const pools = examBosses().filter(b => examPick.topics.includes(b.id))
+    .map(b => shuffle(b.qs.map(q => ({ q, topic: b.topic }))));
+  const out = [];
+  while (out.length < examPick.count && pools.some(p => p.length)) {
+    for (const p of shuffle(pools)) if (p.length && out.length < examPick.count) out.push(p.pop());
+  }
+  return shuffle(out);
+}
+
+function startExam() {
+  if (!examPick.topics.length) { $('examMsg').textContent = 'בחר לפחות נושא אחד.'; return; }
+  const items = pickExamQuestions();
+  exam = { items, ans: items.map(() => null), cur: 0,
+           end: examPick.minutes ? Date.now() + examPick.minutes * 60000 : null,   // null = no limit
+           minutes: examPick.minutes, start: Date.now() };
+  $('examFormulas').hidden = !SHEETS[course];   // the official sheet is allowed, like in the quiz
+  show('exam');
+  tickExam();
+  exam.timer = setInterval(tickExam, 1000);
+  drawExamQuestion();
+}
+
+function tickExam() {
+  const t = $('examTimer');
+  if (!exam.end) {   // no limit: the timer counts up and the exam never ends by itself
+    const s = Math.round((Date.now() - exam.start) / 1000);
+    t.textContent = `⏱️ ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    return;
+  }
+  if (exam.late) {   // went on after the time: count the extra time
+    const s = Math.round((Date.now() - exam.end) / 1000);
+    t.textContent = `⏰ +${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    return;
+  }
+  const left = Math.max(0, Math.round((exam.end - Date.now()) / 1000));
+  t.textContent = `⏱️ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+  t.classList.toggle('low', left < 60);
+  if (left === 0 && !exam.asked) timeUp();
+}
+
+// Time is up: freeze the answers for the score, then ask to go on or see the solutions.
+function timeUp() {
+  exam.asked = true;
+  exam.inTime = [...exam.ans];   // the score uses only these answers
+  const empty = exam.ans.filter(a => a === null).length;
+  $('timeUpText').textContent = (empty ? `נשארו ${empty} שאלות בלי תשובה. ` : '') +
+    'אם תמשיך, הציון יישאר לפי מה שענית עד עכשיו, ותשובות נכונות מעכשיו יסומנו "נכון אחרי הזמן".';
+  $('examConfirm').hidden = true;
+  $('timeUpBox').hidden = false;
+}
+
+function goOnAfterTime() {
+  exam.late = true;
+  $('timeUpBox').hidden = true;
+  tickExam();
+}
+
+function drawExamQuestion() {
+  const { items, ans, cur } = exam;
+  const nav = $('examNav');
+  nav.innerHTML = '';
+  items.forEach((_, k) => {
+    const b = document.createElement('button');
+    b.textContent = k + 1;
+    b.className = (ans[k] !== null ? 'done' : '') + (k === cur ? ' cur' : '');
+    b.onclick = () => { exam.cur = k; drawExamQuestion(); };
+    nav.appendChild(b);
+  });
+  const q = items[cur].q;
+  $('examQNum').textContent = `שאלה ${cur + 1} מתוך ${items.length}`;
+  $('examQText').innerHTML = q.q;
+  const opts = $('examOpts');
+  opts.innerHTML = '';
+  q.o.forEach((text, k) => {
+    const b = document.createElement('button');
+    b.className = 'opt' + (ans[cur] === k ? ' chosen' : '');
+    b.innerHTML = `<span class="lbl">${LETTERS[k]}</span><span>${text}</span>`;
+    b.onclick = () => { exam.ans[cur] = k; drawExamQuestion(); };   // can be changed until the end
+    opts.appendChild(b);
+  });
+  $('examPrev').disabled = cur === 0;
+  $('examNext').disabled = cur === items.length - 1;
+  $('examConfirm').hidden = true;
+}
+
+function askFinish() {
+  const empty = exam.ans.filter(a => a === null).length;
+  const box = $('examConfirm');
+  box.innerHTML = `<div class="title">${empty ? `יש ${empty} שאלות בלי תשובה.` : 'ענית על כל השאלות.'} לסיים את המבחן?</div>
+    <div class="row" style="margin-top:10px"><button class="btn" id="examYes">כן, סיים</button><button class="btn gray" id="examNo">חזור למבחן</button></div>`;
+  box.hidden = false;
+  $('examYes').onclick = () => finishExam(false);
+  $('examNo').onclick = () => { box.hidden = true; };
+  box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// The state of each question at the end:
+// 'right' = right in time (counts in the score), 'late' = right only after the time (does not count),
+// 'wrong', or 'empty' (no answer).
+function examStatus(k) {
+  const q = exam.items[k].q;
+  const inTime = exam.inTime ? exam.inTime[k] : exam.ans[k];
+  if (inTime === q.a) return 'right';
+  if (exam.ans[k] === q.a) return 'late';
+  return exam.ans[k] === null ? 'empty' : 'wrong';
+}
+
+function mmss(s) { return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
+
+function finishExam() {
+  if (!exam || exam.over) return;
+  exam.over = true;
+  clearInterval(exam.timer);
+  $('timeUpBox').hidden = true;
+  const { items } = exam;
+  const st = items.map((_, k) => examStatus(k));
+  const right = st.filter(s => s === 'right').length;
+  const late = st.filter(s => s === 'late').length;
+  const score = Math.round(100 * right / items.length);
+  // everything that was not right in time goes to the mistakes notebook (R13)
+  const book = save.mistakes[course];
+  items.forEach((it, k) => { if (st[k] !== 'right' && !book.includes(it.q.id)) book.push(it.q.id); });
+  store();
+  const spent = Math.round((Date.now() - exam.start) / 1000);
+  let time = `זמן: ${mmss(exam.minutes ? Math.min(exam.minutes * 60, spent) : spent)}`;
+  if (exam.late) time += ` + ${mmss(Math.max(0, spent - exam.minutes * 60))} אחרי הזמן`;
+  $('resEmo').textContent = score >= 85 ? '🏆' : score >= 55 ? '👍' : '📚';
+  $('resScore').textContent = `ציון: ${score}`;
+  $('resText').innerHTML = `${exam.asked ? '⏰ הזמן נגמר. ' : ''}ענית נכון על ${right} מתוך ${items.length} · ${time}` +
+    (exam.late ? `<br>🕒 נכון אחרי הזמן: ${late} (לא נכנס לציון)` : '');
+  // score per topic (in time only)
+  const per = {};
+  items.forEach((it, k) => {
+    per[it.topic] = per[it.topic] || { r: 0, n: 0 };
+    per[it.topic].n++;
+    if (st[k] === 'right') per[it.topic].r++;
+  });
+  $('resTopics').innerHTML = '<h3>לפי נושא</h3>' + Object.entries(per).map(([t, v]) =>
+    `<div class="bar"><span class="lbl2">${t}</span><span class="track"><span class="fill" style="display:block;width:${100 * v.r / v.n}%"></span></span><span class="num">${v.r}/${v.n}</span></div>`).join('');
+  $('resList').hidden = true;
+  $('resReview').textContent = 'עבור על המבחן';
+  show('examResult');
+}
+
+function toggleReview() {
+  const list = $('resList');
+  if (!list.hidden) { list.hidden = true; $('resReview').textContent = 'עבור על המבחן'; return; }
+  const { items, ans } = exam;
+  const MARK = { right: '✅ נכון', late: '🕒 נכון אחרי הזמן', wrong: '❌ לא נכון', empty: '⚪ לא ענית' };
+  list.innerHTML = items.map((it, k) => {
+    const q = it.q, st = examStatus(k);
+    // show the answer that counted: the in-time one, unless it was fixed after the time
+    const mine = st === 'late' ? ans[k] : (exam.inTime && st === 'right') ? exam.inTime[k] : ans[k];
+    const mark = MARK[st];
+    const opts = q.o.map((text, j) => {
+      const cls = j === q.a ? (st === 'late' ? ' late' : ' right') : j === mine ? ' wrong' : '';
+      return `<div class="opt${cls}"><span class="lbl">${LETTERS[j]}</span><span>${text}</span></div>`;
+    }).join('');
+    return `<div class="rev"><div class="qhead">שאלה ${k + 1} · ${it.topic} · ${mark}</div>
+      <div class="qtext">${q.q}</div><div class="opts">${opts}</div>
+      <div class="feedback"><div>${q.e}</div><div class="src">מקור: ${q.s}</div></div></div>`;
+  }).join('');
+  list.hidden = false;
+  $('resReview').textContent = 'הסתר את המבחן';
+  list.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
 // ---------- Win / lose ----------
 function endScreen(emo, title, text, buttons) {
   $('endEmo').textContent = emo;
@@ -1702,6 +2019,19 @@ $('startShop').onclick = () => showShop(showStart);
 $('resetBtn').onclick = resetClick;
 $('mapShop').onclick = () => showShop(showMap);
 $('notebookBtn').onclick = startNotebook;
+$('examBtn').onclick = showExamSetup;
+$('examSetupBack').onclick = showMap;
+$('examAll').onclick = () => setAllTopics(true);
+$('examNone').onclick = () => setAllTopics(false);
+$('examStart').onclick = startExam;
+$('examPrev').onclick = () => { exam.cur--; drawExamQuestion(); };
+$('examNext').onclick = () => { exam.cur++; drawExamQuestion(); };
+$('examFinish').onclick = askFinish;
+$('timeGoOn').onclick = goOnAfterTime;
+$('timeSolutions').onclick = finishExam;
+$('examFormulas').onclick = openFormulas;
+$('resReview').onclick = toggleReview;
+$('resMap').onclick = showMap;
 $('shopBack').onclick = () => { $('shopMsg').textContent = ''; shopReturn(); };
 $('useFifty').onclick = useFifty;
 $('useHint').onclick = useHint;
