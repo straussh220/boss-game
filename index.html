@@ -164,6 +164,8 @@
     border-left: 2px solid; border-right: 2px solid; border-radius: 9px; text-align: center;
   }
   .qtext .sys, .qtext .mat { font-size: .9em; }
+  .acc { position: relative; display: inline-block; }
+  .acc::after { content: attr(data-mark); position: absolute; left: 0; right: 0; top: -.32em; text-align: center; line-height: 1; pointer-events: none; }
   .fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: .9em; margin: 0 2px; }
   .fr > span:first-child { border-bottom: 1px solid; padding: 0 2px; }
   .sys {
@@ -1920,6 +1922,26 @@ SHEETS.phys = `<p class="sub">פיסיקה 1מ׳: דף נוסחאות למבחן
   <li>${m("E<sup>2</sup> − c<sup>2</sup>p<sup>2</sup> = E′<sup>2</sup> − c<sup>2</sup>p′<sup>2</sup>")} · פוטון: ${m('E = cp = hν')}</li>
 </ul>
 <p class="sub">לא הועתקו לכאן: תנועה בשדה חשמלי ומגנטי, וטבלת האינטגרלים. הם בדף המקורי.</p>`;
+
+// ---------- Marks above letters, drawn with CSS (R15) ----------
+// A combining mark (a letter followed by ̂ or ̇) is placed by the font, and on some phones
+// it lands beside the letter. So every letter with a mark becomes a small box, and CSS draws
+// the mark exactly above the middle of the letter.
+const MARKS = { '̂': 'ˆ', '̇': '˙', '̈': '¨' };   // hat, dot, two dots
+function drawMarks(html) {
+  return html.normalize('NFD')   // ŷ, ẑ, ṙ, ẋ become a letter + a mark
+    .replace(/([\p{L}\p{N}])([̂̇̈])/gu,
+      (_, ch, mark) => `<span class="acc" data-mark="${MARKS[mark]}">${ch}</span>`)
+    .normalize('NFC');
+}
+for (const key of Object.keys(COURSES)) {
+  for (const b of COURSES[key].bosses) {
+    for (const q of b.qs) {
+      q.q = drawMarks(q.q); q.o = q.o.map(drawMarks); q.e = drawMarks(q.e); q.h = drawMarks(q.h);
+    }
+  }
+}
+for (const key of Object.keys(SHEETS)) SHEETS[key] = drawMarks(SHEETS[key]);
 
 // ---------- Stage order (chosen by the student) ----------
 // Boss ids stay the same, so saved progress still matches. The parameter boss (la-3)
