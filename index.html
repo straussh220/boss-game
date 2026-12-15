@@ -1484,7 +1484,8 @@ function showStart() {
 
 function isUnlocked(bosses, i) {
   // A boss already beaten stays open, even if the stage order changed.
-  return i === 0 || save.beaten.includes(bosses[i].id) || save.beaten.includes(bosses[i - 1].id);
+  // The mixed stage 8 is open from the start (R12).
+  return i === 0 || bosses[i].mixed || save.beaten.includes(bosses[i].id) || save.beaten.includes(bosses[i - 1].id);
 }
 
 function showMap() {
