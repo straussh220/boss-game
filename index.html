@@ -127,6 +127,18 @@
   .bar .num { font-size: .85em; color: var(--muted); min-width: 3em; text-align: left; }
   .rev { background: var(--card); border-radius: 16px; padding: 14px; margin: 12px 0; line-height: 1.7; }
   .rev .qtext { margin-bottom: 8px; }
+  /* Weak topics (R17) */
+  .btn.wide { display: block; width: 100%; margin: 4px 0 10px; }
+  .wrow { background: var(--card); border-radius: 14px; padding: 10px 12px; margin: 8px 0; }
+  .wrow .btn { margin-top: 6px; padding: 6px 12px; }
+  .wname { font-size: .95em; margin-bottom: 4px; }
+  .wname.dim { color: var(--muted); margin: 4px 0; }
+  .wrow .num { min-width: 6.5em; }
+  .bar .fill.bad { background: var(--bad); }
+  .bar .fill.mid { background: var(--gold); }
+  .wsub { font-size: .82em; color: var(--muted); }
+  .wsub .up { color: var(--good); font-weight: normal; }
+  .wsub .down { color: var(--bad); font-weight: normal; }
   .modal { position: fixed; inset: 0; z-index: 50; background: rgba(8, 4, 20, .75); display: flex; align-items: center; justify-content: center; padding: 16px; }
   .modal[hidden] { display: none; }
   .modal .mbox { background: var(--card); border: 2px solid var(--gold); border-radius: 18px; padding: 20px 16px; max-width: 360px; width: 100%; text-align: center; }
@@ -201,6 +213,7 @@
       <button class="big half" id="examBtn"><span class="emo">📝</span>מבחן</button>
       <button class="big half" id="notebookBtn"></button>
     </div>
+    <button class="btn gray wide" id="weakBtn">📊 הנושאים החלשים שלי</button>
     <div id="bossList"></div>
   </section>
 
@@ -264,6 +277,16 @@
       <button class="btn gray" id="resMap">למפה</button>
     </div>
     <div id="resList" hidden></div>
+  </section>
+
+  <!-- Screen 9: weak topics (R17) -->
+  <section id="weak" hidden>
+    <div class="topbar">
+      <button class="btn gray" id="weakBack">→ חזרה</button>
+    </div>
+    <h2>📊 הנושאים החלשים שלי</h2>
+    <p class="sub">הרמה שלך עכשיו בכל שלב: אחוז הנכונות ב־10 התשובות האחרונות, מקרבות וממבחנים. החלשים למעלה.</p>
+    <div id="weakList"></div>
   </section>
 
   <!-- Screen 5: shop -->
@@ -2730,13 +2753,13 @@ function hashText(s) {
 for (const key of Object.keys(COURSES)) {
   for (const b of COURSES[key].bosses) {
     if (b.mixed) continue;
-    for (const q of b.qs) { q.id = hashText(q.q + '|' + q.o.join('|')); QBYID[q.id] = q; }
+    for (const q of b.qs) { q.id = hashText(q.q + '|' + q.o.join('|')); q.boss = b.id; QBYID[q.id] = q; }
   }
 }
 
 // ---------- Saved progress (localStorage) ----------
 const SAVE_KEY = 'bossGame.v1';
-let save = { coins: 0, bonus: { fifty: 0, hint: 0, skip: 0 }, beaten: [], hard: [], cycle: {}, mistakes: { la: [], calc: [], phys: [] } };
+let save = { coins: 0, bonus: { fifty: 0, hint: 0, skip: 0 }, beaten: [], hard: [], cycle: {}, mistakes: { la: [], calc: [], phys: [] }, stats: {} };
 try {
   const raw = localStorage.getItem(SAVE_KEY);
   if (raw) save = Object.assign(save, JSON.parse(raw));
@@ -2745,6 +2768,19 @@ if (!save.cycle) save.cycle = {};
 if (!save.hard) save.hard = [];
 if (!save.mistakes) save.mistakes = {};
 for (const key of Object.keys(COURSES)) if (!save.mistakes[key]) save.mistakes[key] = [];   // one list per course, also for a new course
+if (!save.stats) save.stats = {};   // right answers / answers per boss (R17)
+function addStat(q, right) {
+  const s = save.stats[q.boss] || (save.stats[q.boss] = { r: 0, n: 0, last: [] });
+  s.n++;
+  if (right) s.r++;
+  s.last = (s.last || []).concat(right ? 1 : 0).slice(-RECENT);   // the last answers show the level now
+}
+const RECENT = 10;   // how many last answers make "the level now" (R17)
+// The level now: percent right in the last answers (or all answers, if older data has no list).
+function recentPct(s) {
+  const last = s.last && s.last.length ? s.last : null;
+  return last ? Math.round(100 * last.reduce((a, b) => a + b, 0) / last.length) : Math.round(100 * s.r / s.n);
+}
 function store() {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* ignore */ }
 }
@@ -2769,7 +2805,7 @@ function resetClick() {
     return;
   }
   try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
-  save = { coins: 0, bonus: { fifty: 0, hint: 0, skip: 0 }, beaten: [], hard: [], cycle: {}, mistakes: { la: [], calc: [], phys: [] } };
+  save = { coins: 0, bonus: { fifty: 0, hint: 0, skip: 0 }, beaten: [], hard: [], cycle: {}, mistakes: { la: [], calc: [], phys: [] }, stats: {} };
   showStart();
 }
 
@@ -2996,6 +3032,7 @@ function answer(k) {
   drawBonuses();
   const right = k === q.a;
   const book = save.mistakes[course];
+  if (!fight.notebook) addStat(q, right);   // the notebook is practice, it does not count (R17)
   if (right) {
     fight.hp--;
     replay($('bBoss'), 'hit');
@@ -3048,6 +3085,44 @@ function openFormulas() {
 function closeFormulas() {
   $('drawer').hidden = true;
   $('shade').hidden = true;
+}
+
+// ---------- Weak topics screen (R17) ----------
+function showWeak() {
+  const bosses = COURSES[course].bosses;
+  const rows = bosses.map((b, i) => ({ b, i, s: save.stats[b.id] })).filter(x => !x.b.mixed);
+  const done = rows.filter(x => x.s && x.s.n > 0)
+    .sort((x, y) => recentPct(x.s) - recentPct(y.s) || y.s.n - x.s.n);   // weakest now first
+  const empty = rows.filter(x => !x.s || x.s.n === 0);
+  const list = $('weakList');
+  list.innerHTML = done.length ? '' : '<p class="msg">עוד אין נתונים. שחקו קרב או מבחן, והאחוזים יופיעו כאן.</p>';
+  for (const { b, i, s } of done) {
+    const now = recentPct(s);
+    const all = Math.round(100 * s.r / s.n);
+    const color = now < 60 ? 'bad' : now < 80 ? 'mid' : '';
+    const k = s.last && s.last.length ? s.last.length : s.n;
+    // improvement shows only when there is older history to compare with
+    const trend = s.n > k ? (now - all >= 10 ? ' · <b class="up">📈 משתפר</b>' : all - now >= 10 ? ' · <b class="down">📉 ירידה</b>' : '') : '';
+    const row = document.createElement('div');
+    row.className = 'wrow';
+    row.innerHTML = `<div class="wname">${b.emo} שלב ${i + 1}: ${b.topic}</div>
+      <div class="bar"><span class="track"><span class="fill ${color}" style="display:block;width:${now}%"></span></span>
+      <span class="num">עכשיו ${now}%</span></div>
+      <div class="wsub">ב־${k} התשובות האחרונות · בסך הכול ${all}% (${s.r}/${s.n})${trend}</div>`;
+    if (isUnlocked(bosses, i)) {
+      const go = document.createElement('button');
+      go.className = 'btn gray';
+      go.textContent = '⚔️ לקרב';
+      go.onclick = () => startBattle(i);
+      row.appendChild(go);
+    }
+    list.appendChild(row);
+  }
+  if (empty.length && done.length) {
+    list.insertAdjacentHTML('beforeend', '<h3>עוד לא ענית</h3>' +
+      empty.map(({ b, i }) => `<div class="wname dim">${b.emo} שלב ${i + 1}: ${b.topic}</div>`).join(''));
+  }
+  show('weak');
 }
 
 // ---------- Full exam (R14) ----------
@@ -3230,6 +3305,7 @@ function finishExam() {
   // everything that was not right in time goes to the mistakes notebook (R13)
   const book = save.mistakes[course];
   items.forEach((it, k) => { if (st[k] !== 'right' && !book.includes(it.q.id)) book.push(it.q.id); });
+  items.forEach((it, k) => addStat(it.q, st[k] === 'right'));   // R17: only right in time counts as right
   store();
   const spent = Math.round((Date.now() - exam.start) / 1000);
   let time = `זמן: ${mmss(exam.minutes ? Math.min(exam.minutes * 60, spent) : spent)}`;
@@ -3339,6 +3415,8 @@ $('timeSolutions').onclick = finishExam;
 $('examFormulas').onclick = openFormulas;
 $('resReview').onclick = toggleReview;
 $('resMap').onclick = showMap;
+$('weakBtn').onclick = showWeak;
+$('weakBack').onclick = showMap;
 $('shopBack').onclick = () => { $('shopMsg').textContent = ''; shopReturn(); };
 $('useFifty').onclick = useFifty;
 $('useHint').onclick = useHint;
