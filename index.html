@@ -5,185 +5,223 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>קרב בוסים: חדו״א, לינארית ופיזיקה</title>
 <style>
+  /* Squared-paper notebook, ink outlines, one gel-pen color per course */
   :root {
-    --bg1: #1b1035; --bg2: #3a1d5e; --card: #2a1a4a; --card2: #362259;
-    --text: #f3eefe; --muted: #b9a9d9; --gold: #ffcc33; --good: #3ddc84;
-    --bad: #ff5470; --accent: #8a5cff;
+    color-scheme: dark;
+    --paper: #151b38; --grid: #1e2648; --sheet: #1f284d; --edge: #4a5890; --ink: #dfe5fa; --soft: #a4aed3;
+    --line: #10152e;   /* outlines of drawings, and text on bright colors */
+    --yellow: #f0c445; --good: #55cf8e; --goodBg: #1a4139; --bad: #ff7d8d; --badBg: #4a2238;
+    --c: #f0c445; --c2: #f7e6ae; --c3: #c79312; --tint: #2b355f;
+    --cell: 24px;
   }
+  [data-course="la"]   { --c: #5f86ea; --c2: #cfdbfa; --c3: #3557bd; --hard: #2d4699; --tint: #2a3a72; }
+  [data-course="calc"] { --c: #e67d42; --c2: #f7d9c3; --c3: #b9481a; --hard: #96390f; --tint: #45344f; }
+  [data-course="phys"] { --c: #db6799; --c2: #f7d3e2; --c3: #a93069; --hard: #87264f; --tint: #40315d; }
   * { box-sizing: border-box; }
   body {
-    margin: 0; min-height: 100vh; color: var(--text);
-    font-family: "Segoe UI", Arial, sans-serif; font-size: 17px;
-    background: linear-gradient(160deg, var(--bg1), var(--bg2)) fixed;
+    margin: 0; min-height: 100vh; color: var(--ink); font-size: 17px; line-height: 1.5;
+    font-family: "Segoe UI", "Noto Sans Hebrew", "Arial Hebrew", Arial, sans-serif;
+    background: linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / var(--cell) var(--cell),
+                linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / var(--cell) var(--cell), var(--paper);
   }
-  main { max-width: 560px; margin: 0 auto; padding: 14px; }
-  h1 { font-size: 1.6em; text-align: center; margin: 18px 0 6px; }
-  h2 { font-size: 1.3em; margin: 6px 0 12px; }
-  .sub { text-align: center; color: var(--muted); margin: 0 0 22px; }
-  button { font: inherit; color: inherit; cursor: pointer; border: none; }
-  .big {
-    display: block; width: 100%; padding: 20px; margin: 14px 0; border-radius: 18px;
-    background: var(--card); font-size: 1.25em; text-align: center;
-    box-shadow: 0 4px 0 #120a24;
-  }
-  .big:active { transform: translateY(3px); box-shadow: 0 1px 0 #120a24; }
-  .big .emo { font-size: 2em; display: block; }
-  .btn {
-    padding: 12px 18px; border-radius: 12px; background: var(--accent); font-weight: bold;
-    box-shadow: 0 3px 0 #4a2a99;
-  }
-  .btn.gray { background: var(--card2); box-shadow: 0 3px 0 #1a0f30; }
-  .row { display: flex; gap: 10px; flex-wrap: wrap; }
-  .row > .btn { flex: 1; }
-  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .coins { color: var(--gold); font-weight: bold; white-space: nowrap; }
+  main { max-width: 600px; margin: 0 auto; padding: 16px 16px 48px; }
+  h1, h2, h3 { line-height: 1.2; font-weight: 700; text-wrap: balance; }
+  h1 { font-size: 2em; text-align: center; margin: 12px 0 6px; }
+  h2 { font-size: 1.65em; margin: 20px 0 10px; }
+  h3 { font-size: 1.12em; margin: 24px 0 8px; }
+  .sub { color: var(--soft); margin: 0 0 16px; text-wrap: balance; }
+  .center, #end, #examResult > .sub { text-align: center; }
+  button { font: inherit; color: inherit; cursor: pointer; border: none; background: none; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .ic { width: 1.25em; height: 1.25em; flex: none; vertical-align: -.28em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
-  /* Map */
-  .boss {
-    display: flex; align-items: center; gap: 12px; width: 100%; text-align: right;
-    padding: 12px; margin: 10px 0; border-radius: 16px; background: var(--card);
+  /* Buttons: things you can press have an ink outline */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 46px; padding: 8px 18px;
+    border: 2.5px solid var(--yellow); border-radius: 9px; background: var(--yellow); color: var(--line); font-weight: 700; transition: background .15s, transform .1s;
   }
-  .boss .emo { font-size: 2.3em; width: 52px; text-align: center; }
-  .boss .info { flex: 1; }
-  .boss .name { font-weight: bold; }
-  .boss .topic, .boss .need { color: var(--muted); font-size: .88em; }
-  .boss .state { font-size: 1.5em; }
-  .boss.locked { opacity: .45; cursor: not-allowed; }
-  .boss.open { outline: 2px solid var(--gold); }
-  .hardBtn {
-    display: block; width: calc(100% - 40px); margin: -6px 20px 12px; padding: 8px; border-radius: 0 0 12px 12px;
-    background: #5a1f30; color: #ffd0d8; font-weight: bold; font-size: .92em;
+  .btn.gray { background: var(--sheet); border-color: var(--edge); color: var(--ink); }
+  .btn:hover:not(:disabled) { background: #ffd968; } .btn.gray:hover:not(:disabled) { background: var(--tint); }
+  .btn:active:not(:disabled) { transform: scale(.97); }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .btn.wide { width: 100%; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; } .row > .btn { flex: 1; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .coins { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; white-space: nowrap; }
+  .coins .ic { color: var(--line); fill: var(--yellow); width: 1.5em; height: 1.5em; }
+
+  /* Drawings */
+  .mon { display: block; overflow: visible; }
+  .mon * { fill: none; stroke: var(--line); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+  .mon .a { fill: var(--c2); } .mon .b { fill: var(--c3); } .mon .w { fill: #fff; } .mon .y { fill: var(--yellow); }
+  .mon .k { fill: var(--line); } .mon .red { fill: #ef5b6b; } .mon .t { stroke-width: 2.500; } .mon .dash { stroke-dasharray: 5 8; }
+  .mon .tooth { stroke: #fff; } .mon .yl { stroke: var(--yellow); stroke-width: 6; }
+  .mon .limb { stroke-width: 6; } .mon .pupil { stroke: none; } .mon .dead { display: none; stroke-width: 3; }
+  .mon .fat path { stroke-width: 19; } .mon .fatIn path { stroke: var(--c2); stroke-width: 11; }
+  .mon .swirl { stroke-width: 17; } .mon .swirlIn { stroke: var(--c2); stroke-width: 9; }
+  .mon .inv { stroke: #fff; } .mon.ko .pupil { display: none; } .mon.ko .dead { display: inline; }
+  .mon.sketch * { stroke: #6976b0; stroke-width: 2.500; } .mon.sketch .fat path, .mon.sketch .swirl { stroke-width: 15; } .mon.sketch .fatIn path, .mon.sketch .swirlIn { stroke-width: 11; }
+  .mon.sketch :is(.a, .b, .y, .w, .red) { fill: var(--paper); } .mon.sketch :is(.fatIn path, .swirlIn) { stroke: var(--paper); } .mon.sketch :is(.k) { fill: #6976b0; }
+
+  /* Start */
+  .titleArt { display: block; width: min(100%, 400px); margin: 8px auto 6px; overflow: visible; }
+  .g1, .g2 { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+  .g1 { stroke: var(--line); stroke-width: 25; } .g2 { stroke: var(--yellow); stroke-width: 16; }
+  .titleArt :is(.g1, .g2) { animation: ink .5s calc(var(--k) * 70ms) both ease-out; }
+  @keyframes ink { from { stroke-dashoffset: 1; opacity: 0; } 5% { opacity: 1; } to { stroke-dashoffset: 0; } }
+  #start > .sub { text-align: center; font-size: 1.08em; color: var(--ink); margin: 10px 0 24px; text-wrap: balance; }
+  .course {
+    color: var(--line);
+    position: relative; display: flex; align-items: center; width: 100%; min-height: 112px; margin: 0 0 26px; padding: 14px 20px; text-align: right;
+    background: var(--c); border: 3px solid var(--line); border-radius: 12px; transition: transform .12s;
   }
+  .course:active { transform: scale(.985); }
+  .course .txt { flex: 1; } .course b { display: block; font-size: 1.5em; font-weight: 700; line-height: 1.15; }
+  .course .curve { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--line); stroke-width: 2.500; opacity: .22; }
+  .course .mon { position: relative; width: 122px; margin: -34px 0 -8px; transition: transform .25s; }
+  .course:hover .mon { transform: translateY(-6px) rotate(-3deg); }
+  .startFoot { display: flex; align-items: center; justify-content: space-between; }
+  .quiet { display: block; margin: 26px auto 0; padding: 10px; color: var(--soft); text-decoration: underline; text-underline-offset: 4px; }
+  .quiet.armed { color: var(--bad); font-weight: 700; }
+
+  .disc { fill: #e67d42; }
+  /* Map: the stages sit on a graph */
+  .tools { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 26px; }
+  .tools .wide { grid-column: 1 / -1; }
+  #bossList { position: relative; }
+  .stage { position: relative; display: flex; align-items: flex-start; gap: 12px; padding-bottom: 46px; }
+  .stage:last-child { padding-bottom: 0; }
+  .stage:nth-child(even) { flex-direction: row-reverse; }
+  .track0 { position: absolute; top: 52px; left: 52px; overflow: visible; z-index: 0; }
+  .stage:nth-child(even) .track0 { transform: scaleX(-1); }
+  .track0 path { fill: none; stroke: #8794cb; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+  .track0.off path { stroke: #46528a; stroke-dasharray: 2 10; }
+  .token { position: relative; z-index: 1; flex: none; width: 104px; height: 104px; padding: 13px; border-radius: 50%; background: var(--c); border: 3px solid var(--line); transition: transform .15s; }
+  .token:hover:not(:disabled) { transform: scale(1.05); }
+  .token:disabled { background: var(--paper); border: 2.5px dashed #46528a; cursor: not-allowed; }
+  .token.now { box-shadow: 0 0 0 6px var(--yellow); }
+  .token .num { position: absolute; top: -6px; inset-inline-start: -4px; min-width: 34px; height: 34px; padding: 0 6px; border-radius: 17px; background: var(--ink); color: var(--line); font-weight: 700; line-height: 34px; }
+  .token:disabled .num { background: #46528a; color: var(--ink); }
+  .stage .info { position: relative; z-index: 1; flex: 1; min-width: 0; padding: 4px 6px 0; } .nb { white-space: nowrap; }
+  .stage .name { font-weight: 700; font-size: 1.12em; line-height: 1.25; }
+  .stage .topic { line-height: 1.35; margin: 2px 0; } .stage .need { color: var(--soft); font-size: .88em; }
+  .stage.locked .name, .stage.locked .topic { color: var(--soft); }
+  .won { color: var(--good); font-weight: 700; font-size: .92em; }
+  .hardBtn { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; margin-top: 5px; padding: 4px 12px; border: 2.5px solid var(--edge); border-radius: 9px; background: var(--sheet); font-weight: 700; font-size: .92em; }
+  .hardBtn:hover { background: var(--tint); } .hardBtn .ic { fill: var(--yellow); }
+  .hardBtn.done { background: var(--yellow); border-color: var(--yellow); color: var(--line); }
 
   /* Battle */
-  .arena { text-align: center; margin: 6px 0 10px; }
-  .bossBig { font-size: 4.5em; display: inline-block; }
-  .bossName { font-weight: bold; }
-  .hpbar { height: 16px; background: #120a24; border-radius: 9px; overflow: hidden; margin: 6px 30px 2px; }
-  .hpfill { height: 100%; background: linear-gradient(90deg, #ff3355, #ff8844); transition: width .4s; }
-  .hptext { font-size: .85em; color: var(--muted); }
-  .hearts { font-size: 1.3em; letter-spacing: 2px; }
+  .arena {
+    color: var(--line);
+    margin: 12px 0; padding: 12px 16px 10px; text-align: center; border-radius: 12px; border: 3px solid var(--line);
+    background: linear-gradient(rgba(255,255,255,.14) 1px, transparent 1px) 0 0 / var(--cell) var(--cell), linear-gradient(90deg, rgba(255,255,255,.14) 1px, transparent 1px) 0 0 / var(--cell) var(--cell), var(--c);
+  }
+  .arena.hard { background-color: var(--hard); }
+  .arena.hard .mon { --c3: var(--c); } .arena.hard .bossName, .arena.hard .hptext { color: #fff; }
+  .bossBig { width: 116px; margin: 0 auto 4px; } .bossBig .mon { animation: breathe 3.2s ease-in-out infinite; transform-origin: 50% 100%; }
+  @keyframes breathe { 50% { transform: scale(1.025, .97); } }
+  .bossName { font-weight: 700; font-size: 1.25em; }
+  .hpbar { display: flex; gap: 4px; direction: ltr; max-width: 340px; margin: 6px auto 4px; }
+  .hpbar i { flex: 1; height: 18px; border: 2.5px solid var(--line); border-radius: 3px; background: var(--line); transition: background .3s; }
+  .hpbar i.on { background: var(--yellow); }
+  .hpbar.long { gap: 0; border: 2.5px solid var(--line); border-radius: 3px; background: var(--line); } .hpbar.long i { flex: none; border: 0; border-radius: 0; height: 13px; }
+  .hptext { font-size: .92em; font-weight: 600; }
+  .hearts { display: flex; gap: 3px; min-height: 28px; } .hearts .ic { width: 28px; height: 28px; stroke: var(--line); } .hearts .on { fill: #ef4358; }
+  .hearts .off { stroke: var(--edge); }
   .hit { animation: shake .45s; }
-  @keyframes shake {
-    0%,100% { transform: translateX(0); filter: none; }
-    20% { transform: translateX(-12px); filter: brightness(2) saturate(0); }
-    40% { transform: translateX(10px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(4px); }
-  }
-  .hurt { animation: hurt .5s; }
-  @keyframes hurt { 0%,100% { box-shadow: none; } 30% { box-shadow: inset 0 0 0 100vmax rgba(255,60,90,.3); } }
-  .qcard { background: var(--card); border-radius: 16px; padding: 14px; line-height: 1.7; }
-  .qtext { overflow-x: auto; padding-bottom: 4px; }
-  .opts { display: grid; gap: 9px; margin-top: 12px; }
-  .opt {
-    display: flex; gap: 10px; align-items: center; text-align: right; width: 100%;
-    background: var(--card2); padding: 11px 12px; border-radius: 12px; border: 2px solid transparent;
-    overflow-x: auto;
-  }
-  .opt .lbl { font-weight: bold; color: var(--gold); min-width: 1.3em; }
-  .opt.right { border-color: var(--good); background: #1d4a35; }
-  .opt.wrong { border-color: var(--bad); background: #5a1f30; }
-  .opt:disabled { cursor: default; }
-  .feedback { margin-top: 12px; padding: 12px; border-radius: 12px; background: #120a24; line-height: 1.7; }
-  .feedback .title { font-weight: bold; font-size: 1.1em; }
-  .feedback .src { color: var(--muted); font-size: .82em; margin-top: 6px; }
-
-  .opt.gone { opacity: .2; }
-  .bonuses { display: flex; gap: 8px; margin: 0 0 10px; }
-  .bonuses .btn { flex: 1; padding: 9px 4px; font-size: .9em; }
-  .bonuses .btn:disabled { opacity: .35; cursor: default; }
-  .hintBox { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: #3d3412; border: 1px solid var(--gold); }
+  @keyframes shake { 0%,100% { transform: none; } 20% { transform: translateX(-14px) rotate(-6deg); } 45% { transform: translateX(11px) rotate(5deg); } 70% { transform: translateX(-6px); } }
+  .hurt .qcard { animation: hurt .45s; }
+  @keyframes hurt { 0%,100% { transform: none; } 25% { transform: translateX(7px); } 60% { transform: translateX(-5px); } }
+  .bonuses { display: flex; gap: 8px; margin: 0 0 12px; } .bonuses .btn { flex: 1; padding: 6px 4px; font-size: .92em; }
+  .bonuses .n { font-weight: 700; }
+  .qcard, .rev { background: var(--sheet); border-radius: 12px; padding: 18px 16px; line-height: 1.7; }
+  .qtext { overflow-x: auto; padding-bottom: 4px; font-size: 1.06em; }
+  .opts { display: grid; gap: 9px; margin-top: 14px; }
+  .opt { display: flex; gap: 12px; align-items: center; text-align: right; width: 100%; min-height: 52px; padding: 8px 12px; background: var(--sheet); border: 2.5px solid var(--edge); border-radius: 9px; overflow-x: auto; transition: border-color .12s, background .12s; }
+  button.opt:hover:not(:disabled) { border-color: var(--soft); background: var(--tint); }
+  .opt .lbl { flex: none; width: 32px; height: 32px; line-height: 31px; border-radius: 50%; text-align: center; font-weight: 700; background: var(--tint); }
+  .opt .mark { margin-inline-start: auto; flex: none; width: 26px; height: 26px; stroke-width: 3.500; }
+  .opt.right { border-color: var(--good); background: var(--goodBg); } .opt.right .lbl { background: var(--good); color: var(--line); } .opt.right .mark { color: var(--good); }
+  .opt.wrong { border-color: var(--bad); background: var(--badBg); } .opt.wrong .lbl { background: var(--bad); color: var(--line); } .opt.wrong .mark { color: var(--bad); }
+  .opt.late { border-color: var(--yellow); background: #40391f; }
+  .opt.chosen { border-color: var(--soft); background: var(--tint); } .opt.chosen .lbl { background: var(--ink); color: var(--line); }
+  .opt:disabled { cursor: default; } .opt.gone { opacity: .22; }
+  .feedback { margin-top: 14px; padding: 14px; border-radius: 9px; background: var(--paper); line-height: 1.7; overflow-x: auto; }
+  .feedback .title { font-weight: 700; font-size: 1.15em; } .feedback .title.ok { color: var(--good); } .feedback .title.no { color: var(--bad); }
+  .feedback .src { color: var(--soft); font-size: .86em; margin-top: 6px; }
+  .hintBox { margin-top: 10px; padding: 10px 12px; border-radius: 9px; background: #40391f; }
 
   /* Shop */
-  .item { display: flex; align-items: center; gap: 12px; padding: 12px; margin: 10px 0; border-radius: 16px; background: var(--card); }
-  .item .emo { font-size: 2.2em; width: 50px; text-align: center; }
-  .item .info { flex: 1; }
-  .item .desc, .item .have { color: var(--muted); font-size: .88em; }
-  .item .btn:disabled { opacity: .4; cursor: default; }
-  .msg { text-align: center; min-height: 1.5em; color: var(--gold); }
+  .item { display: flex; align-items: center; gap: 14px; padding: 16px 0; border-bottom: 2.5px solid var(--grid); background: var(--paper); }
+  .item > .ic { color: var(--line); width: 58px; height: 58px; padding: 13px; border-radius: 50%; background: var(--yellow); }
+  .item .info { flex: 1; } .item .name { font-weight: 700; font-size: 1.15em; } .item .desc { line-height: 1.4; } .item .have { color: var(--soft); font-size: .92em; }
+  .item .btn { min-width: 84px; }
+  .msg { text-align: center; min-height: 1.5em; font-weight: 700; }
 
-  /* Exam (R14) */
-  .big.half { flex: 1; margin: 6px 0; padding: 14px 8px; font-size: 1.05em; }
-  .big.half .emo { font-size: 1.6em; }
-  .big:disabled { opacity: .5; cursor: default; }
-  h3 { margin: 16px 0 8px; font-size: 1.05em; color: var(--gold); }
-  .tpick { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin: 6px 0; border-radius: 12px; background: var(--card); cursor: pointer; }
-  .tpick input { width: 22px; height: 22px; accent-color: var(--accent); }
-  .tpick .cnt { color: var(--muted); font-size: .85em; margin-inline-start: auto; }
+  /* Exam */
+  .tpick { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 12px; background: var(--sheet); border-bottom: 1px solid var(--grid); cursor: pointer; line-height: 1.35; }
+  .tpick:first-child { border-radius: 9px 9px 0 0; } .tpick:last-child { border-radius: 0 0 9px 9px; border: 0; }
+  .tpick input { width: 22px; height: 22px; flex: none; accent-color: var(--yellow); } .tpick .cnt { color: var(--soft); font-size: .9em; margin-inline-start: auto; }
+  #examTopics { margin-bottom: 10px; }
   .chips { display: flex; gap: 8px; flex-wrap: wrap; }
-  .chip { padding: 10px 14px; border-radius: 12px; background: var(--card2); min-width: 54px; }
-  .chip.sel { background: var(--accent); font-weight: bold; }
-  .timer { font-weight: bold; font-size: 1.15em; color: var(--gold); white-space: nowrap; }
-  .timer.low { color: var(--bad); }
-  .qnav { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
-  .qnav button { width: 40px; height: 40px; border-radius: 10px; background: var(--card2); }
-  .qnav button.done { background: #4a3590; }
-  .qnav button.cur { outline: 2px solid var(--gold); }
-  .qhead { color: var(--muted); font-size: .9em; margin-bottom: 4px; }
-  .opt.chosen { border-color: var(--accent); background: #3d2c75; }
-  .bar { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
-  .bar .lbl2 { flex: 0 0 42%; font-size: .9em; }
-  .bar .track { flex: 1; height: 12px; background: #120a24; border-radius: 6px; overflow: hidden; }
-  .bar .fill { height: 100%; background: var(--good); }
-  .bar .num { font-size: .85em; color: var(--muted); min-width: 3em; text-align: left; }
-  .rev { background: var(--card); border-radius: 16px; padding: 14px; margin: 12px 0; line-height: 1.7; }
-  .rev .qtext { margin-bottom: 8px; }
-  /* Weak topics (R17) */
-  .btn.wide { display: block; width: 100%; margin: 4px 0 10px; }
-  .wrow { background: var(--card); border-radius: 14px; padding: 10px 12px; margin: 8px 0; }
-  .wrow .btn { margin-top: 6px; padding: 6px 12px; }
-  .wname { font-size: .95em; margin-bottom: 4px; }
-  .wname.dim { color: var(--muted); margin: 4px 0; }
-  .wrow .num { min-width: 6.5em; }
-  .bar .fill.bad { background: var(--bad); }
-  .bar .fill.mid { background: var(--gold); }
-  .wsub { font-size: .82em; color: var(--muted); }
-  .wsub .up { color: var(--good); font-weight: normal; }
-  .wsub .down { color: var(--bad); font-weight: normal; }
-  .modal { position: fixed; inset: 0; z-index: 50; background: rgba(8, 4, 20, .75); display: flex; align-items: center; justify-content: center; padding: 16px; }
-  .modal[hidden] { display: none; }
-  .modal .mbox { background: var(--card); border: 2px solid var(--gold); border-radius: 18px; padding: 20px 16px; max-width: 360px; width: 100%; text-align: center; }
-  .modal h2 { margin: 6px 0; }
-  .modal .sub { margin-bottom: 16px; }
-  .opt.late { border-color: var(--gold); background: #3d3412; }
+  .chip { min-width: 58px; min-height: 46px; padding: 8px 14px; border: 2.5px solid var(--edge); border-radius: 9px; background: var(--sheet); font-weight: 600; }
+  .chip.sel { color: var(--line); border-color: var(--c); background: var(--c); font-weight: 700; }
+  .timer { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 1.2em; white-space: nowrap; font-variant-numeric: tabular-nums; } .timer.low { color: var(--bad); }
+  .qnav { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0; }
+  .qnav button { width: 42px; height: 42px; border-radius: 7px; background: var(--sheet); border: 2px solid var(--edge); font-weight: 600; }
+  .qnav button.done { background: var(--c); border-color: var(--c); color: var(--line); } .qnav button.cur { box-shadow: 0 0 0 3px var(--ink); border-color: var(--ink); }
+  .qhead { color: var(--soft); font-size: .92em; margin-bottom: 4px; }
+  #exam .topbar .btn { padding: 8px 12px; }
+  .grade { position: relative; width: 210px; margin: 18px auto 10px; text-align: center; color: var(--bad); }
+  .grade svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; overflow: visible; }
+  .grade path { stroke-dasharray: 1; animation: ink .8s .15s both ease-out; }
+  .grade h1 { margin: 0; padding: 26px 0; font-size: 4.200em; line-height: 1; }
+  .bar { display: flex; align-items: center; gap: 10px; margin: 8px 0; } .bar .lbl2 { flex: 0 0 42%; font-size: .94em; line-height: 1.3; }
+  .bar .track { flex: 1; height: 14px; border: 2px solid var(--line); border-radius: 3px; background: var(--line); overflow: hidden; } .bar .fill { height: 100%; background: var(--good); }
+  .bar .fill.bad { background: var(--bad); } .bar .fill.mid { background: var(--yellow); } .bar .num { min-width: 3em; font-weight: 700; font-size: .92em; }
+  .rev { margin: 14px 0; } .rev .opts { margin-top: 8px; }
+  .modal { position: fixed; inset: 0; z-index: 50; background: rgba(6,9,24,.72); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .modal .mbox { background: var(--sheet); border: 3px solid var(--edge); border-radius: 12px; padding: 22px 18px; max-width: 380px; width: 100%; text-align: center; } .modal .mbox > .ic { width: 64px; height: 64px; }
+  .modal h2 { margin: 8px 0; }
+
+  /* Weak topics */
+  .wrow { background: var(--sheet); border-radius: 12px; padding: 12px 14px; margin: 10px 0; display: grid; grid-template-columns: 58px 1fr; gap: 2px 12px; align-items: center; }
+  .wrow > .mon { grid-row: span 3; width: 58px; height: 58px; padding: 7px; border-radius: 50%; background: var(--c); } .wrow .btn { grid-column: 2; justify-self: start; margin-top: 6px; min-height: 42px; }
+  .wname { font-weight: 700; line-height: 1.3; } .wname.dim { font-weight: 400; margin: 8px 0; color: var(--soft); }
+  .wrow .num { min-width: 6em; } .wsub { font-size: .88em; color: var(--soft); } .wsub .up { color: var(--good); } .wsub .down { color: var(--bad); }
 
   /* Formula sheet */
-  .shade { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 10; }
-  .drawer {
-    position: fixed; top: 0; right: 0; bottom: 0; width: min(88vw, 420px); z-index: 11;
-    background: var(--bg1); border-left: 2px solid var(--accent); padding: 14px;
-    overflow-y: auto; box-shadow: -6px 0 20px rgba(0,0,0,.5); animation: slideIn .25s;
-  }
-  @keyframes slideIn { from { transform: translateX(100%); } to { transform: none; } }
-  .drawer h3 { color: var(--gold); margin: 14px 0 6px; font-size: 1.05em; }
-  .drawer ul { margin: 0; padding-right: 18px; line-height: 1.8; }
-  .drawer li { margin-bottom: 6px; overflow-x: auto; }
-  @media (prefers-reduced-motion: reduce) { .drawer { animation: none; } }
-  .sheet { border-collapse: collapse; width: 100%; direction: ltr; }
-  .sheet th, .sheet td { border: 1px solid #4a3a6e; padding: 5px 6px; text-align: center; }
-  .sheet th { background: var(--card2); }
+  .shade { position: fixed; inset: 0; background: rgba(6,9,24,.65); z-index: 10; }
+  .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(90vw, 430px); z-index: 11; background: var(--sheet); border-left: 3px solid var(--edge); padding: 14px 16px 30px; overflow-y: auto; animation: slideIn .22s ease-out; }
+  @keyframes slideIn { from { transform: translateX(100%); } }
+  .drawer h2 { margin: 0; font-size: 1.35em; } .drawer ul { margin: 0; padding-right: 18px; line-height: 1.8; } .drawer li { margin-bottom: 4px; padding-top: 3px; overflow-x: auto; }
+  .sheet { border-collapse: collapse; width: 100%; direction: ltr; } .sheet th, .sheet td { border: 1px solid var(--edge); padding: 5px 6px; text-align: center; } .sheet th { background: var(--tint); }
 
-  /* End screens */
-  .endEmo { font-size: 5em; text-align: center; margin-top: 30px; }
-  .center { text-align: center; }
+  /* Win / lose */
+  .endEmo { width: 230px; margin: 34px auto 18px; padding: 30px; border-radius: 50%; border: 3px solid var(--line); background: var(--c); }
+  .endEmo.won .mon { animation: fall .7s .15s both cubic-bezier(.3,1.500,.6,1); transform-origin: 50% 90%; }
+  @keyframes fall { from { transform: none; } to { transform: rotate(-14deg) translateY(4px); } }
+  #endText { font-size: 1.1em; }
 
-  /* Math */
-  .m {
-    display: inline-block; direction: ltr; unicode-bidi: isolate;
-    font-family: "Cambria Math", "Times New Roman", serif; font-size: 1.05em; white-space: nowrap;
-  }
-  .mat {
-    display: inline-grid; vertical-align: middle; gap: 1px 12px; padding: 2px 8px; margin: 2px 3px;
-    border-left: 2px solid; border-right: 2px solid; border-radius: 9px; text-align: center;
-  }
+  /* Math (same as the original game) */
+  .m { display: inline-block; direction: ltr; unicode-bidi: isolate; font-family: "Cambria Math", "Times New Roman", serif; font-size: 1.05em; white-space: nowrap; }
+  .mat { display: inline-grid; vertical-align: middle; gap: 1px 12px; padding: 2px 8px; margin: 2px 3px; border-left: 2px solid; border-right: 2px solid; border-radius: 9px; text-align: center; }
   .qtext .sys, .qtext .mat { font-size: .9em; }
-  .acc { position: relative; display: inline-block; }
-  .acc::after { content: attr(data-mark); position: absolute; left: 0; right: 0; top: -.32em; text-align: center; line-height: 1; pointer-events: none; }
-  .fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: .9em; margin: 0 2px; }
-  .fr > span:first-child { border-bottom: 1px solid; padding: 0 2px; }
-  .sys {
-    display: inline-flex; flex-direction: column; vertical-align: middle; text-align: left;
-    border-left: 2px solid; border-radius: 8px 0 0 8px; padding-left: 8px; margin: 4px 0;
+  .acc { position: relative; display: inline-block; line-height: 1; }   /* line-height 1 keeps the mark next to its letter */
+  .acc::after { content: attr(data-mark); position: absolute; left: 0; right: 0; top: -.16em; text-align: center; line-height: 1; pointer-events: none; }
+  .fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: .9em; margin: 0 2px; } .fr > span:first-child { border-bottom: 1px solid; padding: 0 2px; }
+  .sys { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: left; border-left: 2px solid; border-radius: 8px 0 0 8px; padding-left: 8px; margin: 4px 0; }
+
+  /* Wide screens: the boss stands beside the question */
+  @media (min-width: 900px) {
+    main:has(#battle:not([hidden])) { max-width: 1040px; }
+    #battle:not([hidden]) { display: grid; grid-template-columns: 340px 1fr; grid-template-rows: auto auto 1fr; gap: 0 24px; align-items: start; }
+    #battle .topbar { grid-column: 1 / -1; } #battle .arena { grid-row: 2 / 4; position: sticky; top: 16px; padding: 28px 18px; } #battle .bossBig { width: 220px; }
+    #battle .bonuses { margin-top: 12px; } #battle .qcard { grid-column: 2; padding: 22px 24px; }
   }
+  @media (max-width: 380px) { .token { width: 92px; height: 92px; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -191,38 +229,49 @@
 <main>
   <!-- Screen 1: start -->
   <section id="start">
-    <h1>⚔️ קרב בוסים</h1>
-    <p class="sub">עונים נכון ומנצחים מפלצות. בחר קורס:</p>
-    <button class="big" data-course="la"><span class="emo">🧮</span>אלגברה לינארית</button>
-    <button class="big" data-course="calc"><span class="emo">📈</span>חדו״א 1</button>
-    <button class="big" data-course="phys"><span class="emo">⚛️</span>פיזיקה 1</button>
-    <p class="sub">🪙 <span class="coins" id="startCoins">0</span> מטבעות</p>
-    <button class="big" id="startShop"><span class="emo">🛒</span>חנות בונוסים</button>
-    <div class="center"><button class="btn gray" id="resetBtn">🔄 איפוס התקדמות</button></div>
+    <div id="title"></div>
+    <p class="sub">כל נושא הוא מפלצת. עונים נכון ומנצחים אותה.</p>
+    <button class="course" data-course="la">
+      <svg class="curve" viewBox="0 0 400 110" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M0 90L90 60 160 84 260 22 400 48"/></svg>
+      <span class="txt"><b>אלגברה לינארית</b><span data-progress="la"></span></span><i data-mon="la-2"></i>
+    </button>
+    <button class="course" data-course="calc">
+      <svg class="curve" viewBox="0 0 400 110" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M0 60Q50-30 100 60T200 60 300 60 400 60"/></svg>
+      <span class="txt"><b>חדו״א 1</b><span data-progress="calc"></span></span><i data-mon="calc-1"></i>
+    </button>
+    <button class="course" data-course="phys">
+      <svg class="curve" viewBox="0 0 400 110" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M0 100Q60-60 120 100 160 0 200 100 230 40 260 100H400"/></svg>
+      <span class="txt"><b>פיזיקה 1</b><span data-progress="phys"></span></span><i data-mon="phys-1"></i>
+    </button>
+    <div class="startFoot">
+      <span class="coins"><i data-ic="coin"></i><span><span id="startCoins">0</span> מטבעות</span></span>
+      <button class="btn gray" id="startShop"><i data-ic="shop"></i>חנות בונוסים</button>
+    </div>
+    <button class="quiet" id="resetBtn">איפוס התקדמות</button>
   </section>
 
   <!-- Screen 2: map -->
   <section id="map" hidden>
     <div class="topbar">
-      <button class="btn gray" id="mapBack">→ חזרה</button>
-      <button class="btn gray" id="mapShop">🛒 חנות</button>
-      <span class="coins">🪙 <span id="mapCoins">0</span></span>
+      <button class="btn gray" id="mapBack"><i data-ic="back"></i>חזרה</button>
+      <button class="btn gray" id="mapShop"><i data-ic="shop"></i>חנות</button>
+      <span class="coins"><i data-ic="coin"></i><span id="mapCoins">0</span></span>
     </div>
     <h2 id="mapTitle"></h2>
-    <div class="row">
-      <button class="big half" id="examBtn"><span class="emo">📝</span>מבחן</button>
-      <button class="big half" id="notebookBtn"></button>
+    <div class="tools">
+      <button class="btn gray" id="examBtn"><i data-ic="exam"></i>מבחן</button>
+      <button class="btn gray" id="notebookBtn"></button>
+      <button class="btn gray wide" id="weakBtn"><i data-ic="chart"></i>הנושאים החלשים שלי</button>
     </div>
-    <button class="btn gray wide" id="weakBtn">📊 הנושאים החלשים שלי</button>
     <div id="bossList"></div>
   </section>
 
   <!-- Screen 6: exam setup (R14) -->
   <section id="examSetup" hidden>
     <div class="topbar">
-      <button class="btn gray" id="examSetupBack">→ חזרה</button>
+      <button class="btn gray" id="examSetupBack"><i data-ic="back"></i>חזרה</button>
     </div>
-    <h2>📝 מבחן</h2>
+    <h2>מבחן</h2>
     <p class="sub">בוחרים נושאים, מספר שאלות וזמן. במבחן אין רמזים, בונוסים או הסברים. הכול מגיע בסוף.</p>
     <h3>נושאים</h3>
     <div id="examTopics"></div>
@@ -232,15 +281,15 @@
     <h3>זמן</h3>
     <div class="chips" id="examTime"></div>
     <p class="msg" id="examMsg"></p>
-    <button class="big" id="examStart"><span class="emo">⏱️</span>התחל מבחן</button>
+    <button class="btn wide" id="examStart">התחל מבחן</button>
   </section>
 
   <!-- Screen 7: exam (R14) -->
   <section id="exam" hidden>
     <div class="topbar">
       <span class="timer" id="examTimer"></span>
-      <button class="btn gray" id="examFormulas">📜 נוסחאות</button>
-      <button class="btn" id="examFinish">סיימתי ✔</button>
+      <button class="btn gray" id="examFormulas"><i data-ic="sheet"></i>נוסחאות</button>
+      <button class="btn" id="examFinish">סיימתי</button>
     </div>
     <div class="qnav" id="examNav"></div>
     <div class="qcard">
@@ -249,13 +298,13 @@
       <div class="opts" id="examOpts"></div>
     </div>
     <div class="row" style="margin-top:12px">
-      <button class="btn gray" id="examPrev">→ הקודמת</button>
-      <button class="btn gray" id="examNext">הבאה ←</button>
+      <button class="btn gray" id="examPrev"><i data-ic="back"></i>הקודמת</button>
+      <button class="btn gray" id="examNext">הבאה<i data-ic="next"></i></button>
     </div>
     <div class="feedback" id="examConfirm" hidden></div>
     <div class="modal" id="timeUpBox" hidden>
       <div class="mbox">
-        <div class="endEmo" style="margin:0">⏰</div>
+        <i data-ic="clock"></i>
         <h2>הזמן נגמר!</h2>
         <p class="sub" id="timeUpText"></p>
         <div class="row">
@@ -268,8 +317,7 @@
 
   <!-- Screen 8: exam result and review (R14) -->
   <section id="examResult" hidden>
-    <div class="endEmo" id="resEmo"></div>
-    <h1 id="resScore"></h1>
+    <div class="grade"><svg viewBox="0 0 210 120" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M150 14C90-6 10 14 8 62s70 58 124 48 80-50 58-78S96-2 44 20"/></svg><h1 id="resScore"></h1></div>
     <p class="sub" id="resText"></p>
     <div id="resTopics"></div>
     <div class="row" style="margin-top:14px">
@@ -282,9 +330,9 @@
   <!-- Screen 9: weak topics (R17) -->
   <section id="weak" hidden>
     <div class="topbar">
-      <button class="btn gray" id="weakBack">→ חזרה</button>
+      <button class="btn gray" id="weakBack"><i data-ic="back"></i>חזרה</button>
     </div>
-    <h2>📊 הנושאים החלשים שלי</h2>
+    <h2>הנושאים החלשים שלי</h2>
     <p class="sub">הרמה שלך עכשיו בכל שלב: אחוז הנכונות ב־10 התשובות האחרונות, מקרבות וממבחנים. החלשים למעלה.</p>
     <div id="weakList"></div>
   </section>
@@ -292,10 +340,10 @@
   <!-- Screen 5: shop -->
   <section id="shop" hidden>
     <div class="topbar">
-      <button class="btn gray" id="shopBack">→ חזרה</button>
-      <span class="coins">🪙 <span id="shopCoins">0</span></span>
+      <button class="btn gray" id="shopBack"><i data-ic="back"></i>חזרה</button>
+      <span class="coins"><i data-ic="coin"></i><span id="shopCoins">0</span></span>
     </div>
-    <h2>🛒 חנות בונוסים</h2>
+    <h2>חנות בונוסים</h2>
     <p class="sub">קונים כאן, ומשתמשים בכפתורים שמעל השאלה בזמן קרב.</p>
     <div id="shopList"></div>
     <p class="msg" id="shopMsg"></p>
@@ -304,14 +352,14 @@
   <!-- Screen 3: battle -->
   <section id="battle" hidden>
     <div class="topbar">
-      <button class="btn gray" id="flee">🏳️ ברח</button>
-      <button class="btn gray" id="openFormulas">📜 נוסחאות</button>
-      <span class="hearts" id="hearts"></span>
+      <button class="btn gray" id="flee"><i data-ic="flag"></i>ברח</button>
+      <button class="btn gray" id="openFormulas"><i data-ic="sheet"></i>נוסחאות</button>
+      <span class="hearts" id="hearts" role="img"></span>
     </div>
-    <div class="arena">
+    <div class="arena" id="arena">
       <div class="bossBig" id="bBoss"></div>
       <div class="bossName" id="bName"></div>
-      <div class="hpbar"><div class="hpfill" id="hpFill"></div></div>
+      <div class="hpbar" id="hpFill"></div>
       <div class="hptext" id="hpText"></div>
     </div>
     <div class="bonuses" id="bonusRow">
@@ -340,8 +388,8 @@
 <div class="shade" id="shade" hidden></div>
 <aside class="drawer" id="drawer" hidden>
   <div class="topbar">
-    <h2 id="drawerTitle">📜 דף נוסחאות</h2>
-    <button class="btn gray" id="closeFormulas">✕</button>
+    <h2 id="drawerTitle">דף נוסחאות</h2>
+    <button class="btn gray" id="closeFormulas" aria-label="סגור"><i data-ic="close"></i></button>
   </div>
   <div id="drawerBody"></div>
 </aside>
@@ -2757,6 +2805,143 @@ for (const key of Object.keys(COURSES)) {
   }
 }
 
+// ---------- Drawings (new design) ----------
+// Every boss is drawn in code, on a 120x120 square, from the idea of its own topic.
+// Classes: a = pale body, b = deep color, w = white, y = yellow, k = ink, t = thin line.
+const P = (d, c = '') => `<path class="${c}" d="${d}"/>`;
+const C = (x, y, r, c = '') => `<circle class="${c}" cx="${x}" cy="${y}" r="${r}"/>`;
+const R = (x, y, w, h, r = 0, c = '') => `<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/>`;
+// An eye. When the boss is beaten, CSS hides the pupil and shows an X.
+const E = (x, y, r = 9, dx = 0, dy = 1) => `<g class="eye">${C(x, y, r, 'w')}${C(x + dx, y + dy, r * .42, 'k pupil')}` +
+  `<path class="dead" d="M${x - r * .45} ${y - r * .45}l${r * .9} ${r * .9}m0 ${-r * .9}l${-r * .9} ${r * .9}"/></g>`;
+const ART = {
+  // Linear algebra
+  'la-sets': () => C(43, 62, 34, 'a') + C(77, 62, 34, 'b') + P('M60 33a34 34 0 0 1 0 58a34 34 0 0 1 0-58z', 'y') +
+    E(36, 54) + E(84, 54) + P('M52 72q8 8 16 0') + C(18, 20, 5, 'w') + C(101, 17, 7, 'a') + C(31, 9, 3, 'w'),
+  'la-cx': () => P('M60 40L16 28q6 40 0 82h88q-6-42 0-82z', 'b') + P('M42 78h36l6 32H36z', 'w') + P('M60 88v14M60 80v.5') +
+    P('M34 44q0-32 26-32t26 32q0 34-26 34T34 44z', 'a') + P('M34 44q-2-34 26-34t26 34q-8-14-15-15L60 40 49 29q-7 1-15 15z', 'k') +
+    E(49, 50, 7) + E(71, 50, 7) + P('M48 64h24') + P('M52 64l3 7 3-7M62 64l3 7 3-7', 'w'),
+  'la-1': () => `<g class="fat">${P('M14 104H92L30 76H88L58 48')}</g><g class="fatIn">${P('M14 104H92L30 76H88L58 48')}</g>` +
+    P('M20 94L6 104l14 10z', 'y') + P('M38 44L52 14l34 6 6 24-26 14z', 'a') + E(58, 32, 8, -2) + E(77, 34, 7, -2) + P('M42 46L26 50m0 0l-8-4m8 4l-6 7'),
+  'la-2': () => P('M30 72Q14 78 12 98q0 10 10 8M42 78Q32 92 34 110M54 80q-4 16 2 30M68 80q4 16-2 30M80 78q10 14 8 32M90 72q16 6 18 26 0 10-10 8', 'limb') +
+    P('M24 52q0-42 36-42t36 42q0 32-36 32T24 52z', 'a') + P('M48 22h24M48 31h24') + E(45, 52, 10, 1) + E(75, 52, 10, -1) + P('M52 71q8-6 16 0'),
+  'la-4': () => P('M14 110V84H40V58H66V30H106V110z', 'a') + P('M40 84H106M66 58H106M40 84V110M66 58V110', 't') +
+    E(77, 45, 7) + E(96, 45, 7) + P('M74 70h24v10H74z', 'k') + P('M82 70v5M90 70v5', 'tooth') + P('M66 30l8-14 10 8 10-12 12 18', 'y') + R(6, 76, 20, 14, 3, 'b'),
+  'la-5': () => P('M60 20V8') + C(60, 7, 4, 'y') + R(26, 22, 68, 62, 6, 'a') + P('M22 16H12V90H22M98 16h10V90H98', '') +
+    E(44, 42, 9) + E(76, 42, 9) + [38, 52, 66, 80].map(x => R(x - 5, 60, 10, 6, 1, 'w') + R(x - 5, 71, 10, 6, 1, 'w')).join('') + P('M44 84V108H34M76 84V108H86'),
+  'la-spec': () => R(16, 16, 88, 88, 5, 'a') + P('M16 16L104 104H21a5 5 0 0 1-5-5z', 'b') + E(76, 44, 10, 1) + E(44, 76, 10, 0) + P('M82 66q10 0 12-10M66 82q0 10-10 12') +
+    C(28, 28, 4, 'y') + C(60, 60, 5, 'y') + C(92, 92, 4, 'y'),
+  'la-6': () => `<g transform="rotate(180 56 62)">${P('M30 40L20 12q18 2 24 16M82 40l10-28q-18 2-24 16', 'y')}${P('M22 62q0-36 34-36t34 36-34 40-34-40z', 'a')}${E(43, 58, 9)}${E(69, 58, 9)}` +
+    `${P('M34 48l14 5M78 48l-14 5')}${P('M40 78q16 14 32 0z', 'k')}${P('M46 81l4 5 4-4', 'tooth')}</g>` + P('M92 16h10M110 8v18M110 8l-5 4'),
+  'la-7': () => P('M12 8V112M108 8V112') + P('M36 58L22 34l22 8M84 58l14-24-22 8', 'b') + P('M36 108q-6-36 8-50h32q14 14 8 50z', 'a') + P('M46 76h28M44 88h32M43 99h34', 't') +
+    P('M44 26l-6-16 14 8M76 26l6-16-14 8', 'y') + P('M38 40q0-20 22-20t22 20l-6 26H44z', 'a') + E(50, 38, 7, 1) + E(70, 38, 7, -1) + C(55, 57, 1.5, 'k') + C(65, 57, 1.5, 'k'),
+  'la-sub': () => P('M60 0V34M10 6L60 34 110 6M28 16q32 12 64 0M44 25q16 6 32 0', 't') + P('M42 60L16 44 8 62M40 70L12 68 6 88M44 80L20 90 18 110M78 60l26-16 8 18M80 70l28-2 6 20M76 80l24 10 2 20') +
+    C(60, 72, 27, 'a') + E(50, 68, 8, 1) + E(70, 68, 8, -1) + E(60, 54, 4) + P('M52 84l4 6 4-6 4 6 4-6'),
+  'la-basis': () => R(22, 48, 76, 60, 3, 'a') + P('M22 68H98M22 88H98M48 88v20M72 88v20M36 68v20M84 68v20', 't') + E(46, 60, 8, 1) + E(74, 60, 8, -1) + P('M50 78h20') +
+    P('M24 48q0-34 36-34t36 34z', 'y') + P('M14 48H106M52 15v18M68 15v18') + P('M98 78h12V58M22 78H10V58'),
+  'la-sum': () => P('M60 108q-34 0-34-34V52h68v22q0 34-34 34z', 'y') + P('M14 40q0-26 24-26t24 26v14q0 18-24 18T14 54z', 'a') + P('M58 40q0-26 24-26t24 26v14q0 18-24 18T58 54z', 'b') +
+    P('M22 20L16 6l14 8M98 20l6-14-14 8', 'w') + E(31, 40, 6, 1) + E(45, 40, 6, 1) + E(75, 40, 6, -1) + E(89, 40, 6, -1) + P('M30 57q8 6 16 0M74 60q8-6 16 0M60 82v14M53 89h14'),
+  'la-lt': () => P('M14 106V52H58V106z', 't dash') + P('M20 106L44 44H104L80 106z', 'a') + E(58, 62, 9, 2) + E(82, 62, 9, 2) + P('M50 84h28M56 84l-3 8M64 84l-3 8M72 84l-3 8') +
+    P('M50 44V24H72M72 24l-6-10M72 24l-6 10') + C(50, 24, 5, 'y') + P('M94 74l14 6-4 14M108 80l6 10'),
+  'la-rep': () => P('M10 26L42 14 78 26 110 14V94L78 106 42 94 10 106z', 'a') + P('M42 14V94L78 106V26z', 'b') + P('M42 14V94M78 26V106', 't') + E(28, 50, 8, 2) + E(92, 50, 8, -2) + P('M22 78q36 16 74-2', 'dash') +
+    P('M60 66Q44 44 44 34a16 16 0 0 1 32 0q0 10-16 32z', 'y') + C(60, 34, 5, 'w'),
+  // Calculus
+  'calc-logic': () => P('M20 36H46q-8-22 12-22t12 22H98V60q20-8 20 11T98 82V108H70q6-18-12-18T46 108H20V82Q38 88 38 71T20 60z', 'a') + E(48, 56, 9, 1) + E(76, 56, 9, -1) + P('M50 74l6 5 12-9'),
+  'calc-ineq': () => P('M60 24V104M36 108H84') + P('M16 40L104 26') + P('M4 76L16 40 32 76M90 62l14-36 14 36', 't') + P('M2 76H34q0 16-16 16T2 76z', 'y') + P('M88 62h30q0 16-15 16T88 62z', 'b') +
+    P('M36 52q0-24 24-24t24 24-24 26-24-26z', 'a') + E(51, 48, 7, -1, 2) + E(70, 48, 7, 1, -1) + P('M66 60l-12 5 12 5'),
+  'calc-ind': () => P('M34 112L42 8M86 112L78 8', '') + P('M38 98H82M39 82h42M41 34H79M42 20H78') + R(26, 42, 68, 34, 8, 'a') + E(47, 56, 8, 0, -3) + E(73, 56, 8, 0, -3) + P('M52 69h16') +
+    P('M26 58L12 46M94 58l14-12') + C(10, 43, 4, 'y') + C(110, 43, 4, 'y'),
+  'calc-2': () => P('M26 50L18 8 44 26H76L102 8 94 50 82 84 60 104 38 84z', 'a') + P('M26 24l2 14 8-8M94 24l-2 14-8-8', 'b') + P('M38 84l22-24 22 24-22 20z', 'w') + E(43, 50, 8, 2) + E(77, 50, 8, -2) +
+    P('M52 76h16l-8 9z', 'k') + P('M60 85v7M52 95l8-3 8 3') + [[6, 110, 5], [22, 113, 4], [35, 115, 3], [45, 116, 2]].map(([x, y, r]) => C(x, y, r, 'y')).join(''),
+  'calc-part': () => P('M36 74L22 108M48 78l-6 34M60 80v34M72 78l6 34M84 74l14 34', 'limb') + P('M60 4L88 36 98 32 90 78H30L22 32 32 36z', 'a') + E(47, 56, 10, 2) + E(73, 56, 10, -2) + P('M52 72q8 4 16 0') + P('M52 26h16M56 18h8', 't'),
+  'calc-1': () => P('M18 92Q4 108 18 110H40M102 92q14 16 0 18H80') + P('M12 66Q12 38 60 38t48 28-48 40-48-40z', 'a') + C(34, 34, 17, 'a') + C(86, 34, 17, 'a') + E(34, 34, 11, 2) + E(86, 34, 11, -2) +
+    P('M24 62Q60 106 96 62') + P('M60 84V98q10 6 6 14', 'red') + C(50, 54, 1.5, 'k') + C(70, 54, 1.5, 'k'),
+  'calc-3': () => P('M46 56Q34 20 4 22q8 14 4 26 14 0 16 14 12-4 20 14zM74 56q12-36 42-34-8 14-4 26-14 0-16 14-12-4-20 14z', 'b') + P('M40 62q0-22 20-22t20 22q0 32-20 38-20-6-20-38z', 'a') + P('M44 48L40 26 56 41M76 48l4-22-16 15', 'a') +
+    E(51, 60, 7, 1) + E(69, 60, 7, -1) + P('M50 76h20') + P('M54 76l2 6 3-6M61 76l3 6 2-6', 'w') + P('M8 112H112', 'dash'),
+  'calc-4': () => P('M30 112q2-36 30-36t30 36z', 'b') + P('M36 54q-2 38 24 52 26-14 24-52z', 'w') + P('M36 50h48v12q0 16-24 16T36 62z', 'a') + E(50, 60, 6) + E(70, 60, 6) + P('M52 80q8-5 16 0') +
+    P('M16 50H104M30 50L64 4 90 50z', 'b') + P('M56 32l3-7 3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5z', 'y') + P('M104 62V112') + C(104, 58, 7, 'y'),
+  'calc-5': () => `<g class="fat">${P('M10 108Q12 74 36 78M66 40Q112 56 100 84T58 106')}</g><g class="fatIn">${P('M10 108Q12 74 36 78M66 40Q112 56 100 84T58 106')}</g>` + C(47, 90, 5, 'w') + C(47, 104, 5, 'y') + P('M70 56L56 40Q30 46 18 38q2-24 32-26L58 2l6 10q24 6 22 30z', 'a') + E(56, 26, 8, -2) +
+    C(26, 30, 1.5, 'k') + P('M20 39q16 6 34 0') + P('M28 41l3 6 4-6M38 41l3 6 4-6', 'w') + P('M84 22l12-6-4 12 10 2-14 10', 'y'),
+  'calc-6': () => P('M78 62Q104 62 116 40 116 90 84 98H48Q38 78 50 56z', 'a') + P('M56 96V112H44M80 96V112H68') + P('M12 14H64q18 0 18 20v28H46V54H22q-10 0-10-10z', 'a') + P('M14 40H50') + P('M18 40l4 7 4-7M30 40l4 7 4-7', 'w') +
+    E(58, 27, 8, -2) + C(20, 24, 1.5, 'k') + P('M50 70L36 72l-4 6M36 72l-6-2') + P('M82 40l8 4-7 6 9 5-8 6', 'y'),
+  'calc-7': () => P('M40 24L30 10M80 24L90 10') + C(29, 9, 4, 'y') + C(91, 9, 4, 'y') + P('M36 24H84V36H96V48H108V84H96V72H92V84H80V96H64V84H56V96H40V84H28V72H24V84H12V48H24V36H36z', 'a') + E(44, 52, 9) + E(76, 52, 9) + P('M46 72h28') + P('M4 112L112 100', 'dash'),
+  'calc-dapp': () => P('M4 108L44 30 62 62 82 18 116 108z', 'a') + P('M44 30L33 51l9-4 5 8 6-9zM82 18L70 43l8-4 6 8 6-8 6 7z', 'w') + E(56, 78, 9, 1) + E(82, 78, 9, -1) + P('M60 96q9-7 18 0') + P('M82 18V2L98 8 82 13', 'y') + P('M26 30H62', 'dash'),
+  'calc-tay': () => P('M16 40H104M34 40L70 4 86 40z', 'b') + P('M37 31L83 31', 'yl') + C(60, 74, 36, 'a') + P('M28 58Q60 30 92 58M25 72q10-10 16-14M95 72q-10-10-16-14M30 94q30 18 60 0M40 103q20 8 40 0', 't') + E(47, 70, 9, 1) + E(73, 70, 9, -1) + P('M50 87q10 7 20 0') +
+    P('M90 94q8 16 24 14') + P('M12 40H108'),
+  'calc-int': () => [[14, 84], [28, 74], [78, 78], [92, 88]].map(([x, y]) => R(x, y, 14, 112 - y, 0, 'b')).join('') + `<g class="fat">${P('M82 26Q60 2 58 40V84Q56 118 34 98')}</g><g class="fatIn">${P('M82 26Q60 2 58 40V84Q56 118 34 98')}</g>` +
+    P('M60 8q30-8 44 16 2 14-14 14H64z', 'a') + E(76, 20, 8, 2) + C(97, 24, 1.5, 'k') + P('M78 34h24') + P('M104 34l10 4M4 112H116') + P('M46 50l-10 6 10 6M46 68l-10 6 10 6', 'y'),
+  // Physics
+  'phys-1': () => P('M46 94L38 114 52 106 60 118 68 106 82 114 74 94z', 'y') + P('M36 62L16 90 38 88M84 62l20 28-22-2', 'b') + P('M60 4q28 24 24 62l-6 28H42l-6-28Q32 28 60 4z', 'a') + P('M44 24h32', '') + E(50, 48, 8, 1, -2) + E(70, 48, 8, -1, -2) + P('M50 68q10 9 20 0'),
+  'phys-2': () => C(60, 64, 46, 'a') + C(60, 64, 35, 'w') + P('M60 18v11M60 99v11M14 64h11M95 64h11') + P('M60 70L88 38 68 76z', 'y') + E(46, 58, 8, 2) + E(74, 54, 8, 2, -2) + P('M46 82q14 9 28 0') + C(60, 10, 7, 'b'),
+  'phys-3': () => P('M24 46V88M96 46V88', '') + P('M8 46Q14 14 60 6q46 8 52 40z', 'a') + P('M60 6Q36 18 34 46H60M60 6Q84 18 86 46H60V6', 'b') + R(40, 46, 40, 46, 0, 'w') + E(51, 62, 7, 2) + E(70, 62, 7, 2) + P('M52 79h17') + P('M10 92H110V108H10z', 'a') +
+    C(24, 72, 8, 'y') + C(96, 66, 8, 'y'),
+  'phys-4': () => P('M70 2L20 66H50L36 116 100 46H68L88 2z', 'y') + E(56, 48, 8, 1) + E(76, 36, 8, -1) + P('M54 66l8-4 4 5 10-6') + P('M20 66L6 58M100 46l14 10M14 24l8 6M8 96l10-4'),
+  'phys-5': () => P('M34 60L6 46M86 60l28-14') + P('M26 110V66q0-14 14-14h40q14 0 14 14v44z', 'a') + P('M34 34q0-24 26-24t26 24v10q0 16-26 16T34 44z', 'a') + E(50, 32, 7, -1) + E(70, 32, 7, 1) + P('M42 22l14 4M78 22l-14 4M50 49h20') +
+    C(12, 42, 11, 'y') + C(108, 42, 11, 'b') + P('M60 72l4 9 10-3-5 9 8 6-10 2v10l-7-7-7 7V95l-10-2 8-6-5-9 10 3z', 'y'),
+  'phys-6': () => P('M8 20q52-20 104 0-4 18-16 20H24Q12 38 8 20z', 'a') + P('M24 40H96l-8 22H34z', 'a') + P('M34 62H88L78 82H46z', 'b') + P('M46 82H78L68 98H56z', 'a') + P('M56 98h12l-10 16z', 'b') + P('M8 20q52 18 104 0', 't') + E(47, 46, 8, 2) + E(73, 46, 8, 2) + P('M50 70q12 6 22 0') + C(104, 84, 5, 'y') + P('M92 98q14 0 20-10', 'dash'),
+  'phys-7': () => P('M20 6H100') + P('M60 6L72 34', '') + P('M34 26Q60 10 88 104', 'dash t') + P('M44 62q0-30 28-30t28 30v46l-9-8-9 8-10-8-10 8-9-8-9 8z', 'w') + E(62, 60, 8, -2) + E(84, 60, 8, -2) + C(72, 78, 5, 'k') + P('M44 74L28 66M100 74l12 8') + C(60, 6, 5, 'y'),
+  'phys-8': () => P('M44 84h32l8 28H36z', 'b') + P('M60 4Q104 4 100 44 94 84 60 92 26 84 20 44 16 4 60 4z', 'a') + P('M30 46q22-2 24 20-22 2-24-20zM90 46q-22-2-24 20 22 2 24-20z', 'k') + C(40, 54, 3, 'w pupil') + C(80, 54, 3, 'w pupil') + P('M36 50l10 10m0-10l-10 10M74 50l10 10m0-10l-10 10', 'dead inv') + P('M54 78h12') + P('M60 16v10l7 5', '') + C(60, 25, 13, ''),
+  // Shared
+  mix: () => P('M60 60q8-10 14 0t-12 18-28-12 14-38 44 10 4 58-60 8-24-62 48-34', 'swirl') + P('M60 60q8-10 14 0t-12 18-28-12 14-38 44 10 4 58-60 8-24-62 48-34', 'swirlIn') + E(48, 50, 10, 2) + E(76, 50, 10, -2) + P('M50 74q12 8 24 0') + C(104, 14, 5, 'y') + R(6, 8, 11, 11, 0, 'w') + P('M106 98l8 14H98z', 'b'),
+  notebook: () => R(20, 10, 80, 100, 5, 'red') + R(32, 10, 68, 100, 3, 'w') + P('M32 72H100M32 84H100M32 96H100', 't') + [24, 42, 60, 78, 96].map(y => P(`M14 ${y}h14`)).join('') + E(54, 40, 9, 1) + E(80, 40, 9, -1) + P('M56 60q11-7 22 0'),
+};
+const mon = (id, cls = '') => `<svg class="mon ${cls}" viewBox="0 0 120 120" aria-hidden="true">${(ART[id] || ART[id.endsWith('-mix') ? 'mix' : 'notebook'])()}</svg>`;
+
+// Small line icons for buttons.
+const ICONS = {
+  back: 'M5 12h14M13 6l6 6-6 6', next: 'M19 12H5M11 6l-6 6 6 6', close: 'M6 6l12 12M18 6L6 18', check: 'M4 13l5 5L20 6',
+  heart: 'M12 20Q3 13 3 8.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 1.500Q21 13 12 20z', coin: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 8v8M9.500 10.500L12 8l2.500 2.500',
+  shop: 'M4 9h16l-1.500 11h-13zM8 9q0-6 4-6t4 6', book: 'M6 3h13v18H6zM6 3v18M3 7h5M3 12h5M3 17h5', exam: 'M5 3h14v18H5zM9 8h6M9 12h6M9 16h3',
+  chart: 'M4 20h16M7 20v-6M12 20V9M17 20V4', sheet: 'M18 5H6l7 7-7 7h12', half: 'M6 6l12 12M18 6L6 18M12 2v3M12 19v3', bulb: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3 11v1h6v-1a6 6 0 0 0-3-11z',
+  skip: 'M5 6l7 6-7 6zM13 6l7 6-7 6z', lock: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3', flame: 'M12 3q1 4 4 7t1 8q-2 3-5 3t-5-3q-2-4 1-7 1 2 2 2 0-6 2-10z',
+  clock: 'M12 4a8.500 8.500 0 1 0 0 17a8.500 8.500 0 1 0 0-17zM12 8v5l3 2M9 2h6', flag: 'M6 21V4h12l-3 4 3 4H6', up: 'M4 17l6-6 4 4 6-8M15 7h5v5', down: 'M4 7l6 6 4-4 6 8M15 17h5v-5',
+  empty: 'M12 5a7 7 0 1 0 0 14a7 7 0 1 0 0-14z', all: 'M12 12q-3-5-6-5t-3 5 3 5 6-5 6-5 3 5-3 5-6-5z', reset: 'M5 12a7 7 0 1 0 2-5L4 10M4 4v6h6',
+};
+const ic = (name, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`;
+
+// The title, drawn as thick strokes on the same grid as the page.
+const GLYPH = {
+  'ק': 'M0 0H40Q50 0 50 10V24Q50 38 38 44M3 27V72', 'ר': 'M0 0H34Q44 0 44 10V60', 'ב': 'M2 0H30Q40 0 40 10V60M0 60H50', 'ו': 'M0 0H4Q12 0 12 10V60',
+  'ס': 'M0 0H48M6 0V30Q6 60 26 60T46 30V0', 'י': 'M0 0H4Q12 0 12 10V26', 'ם': 'M2 0H34Q44 0 44 10V60H4V0',
+};
+function titleArt() {
+  const place = [['ב', 94, 0], ['ר', 170, 0], ['ק', 240, 0], ['ם', 16, 102], ['י', 87, 102], ['ס', 126, 102], ['ו', 201, 102], ['ב', 240, 102]];
+  const draw = cls => place.map(([g, x, y], k) => `<path class="${cls}" pathLength="1" style="--k:${7 - k}" transform="translate(${x} ${y + 16})" d="${GLYPH[g]}"/>`).join('');
+  return `<svg class="titleArt" viewBox="0 0 306 192" role="img" aria-label="קרב בוסים">${draw('g1')}${draw('g2')}` +
+    `<circle class="disc" cx="37" cy="44" r="39"/><svg x="9" y="16" width="55" height="55" viewBox="0 0 120 120" data-course="calc" class="mon">${ART['calc-6']()}</svg></svg>`;
+}
+
+function setCourse(key) {
+  course = key;
+  document.body.dataset.course = key || '';   // the page takes the course color
+}
+
+function drawTracks() {
+  // The line between two stages: steps of a row-echelon matrix, a cosine wave, or a spring.
+  // It crosses in the empty gap above the next stage. Drawn in real pixels, again when the width changes.
+  for (const svg of document.querySelectorAll('.track0')) {
+    const row = svg.parentNode, half = row.querySelector('.token').offsetHeight / 2;
+    const w = row.clientWidth - 2 * half, h = row.offsetHeight, y = h - half - 22;   // y = where it crosses
+    let d;
+    if (course === 'la') {
+      d = `M${w} 0V${y - 9}H${w * .66}V${y}H${w * .33}V${y + 9}H0V${h}`;
+    } else if (course === 'calc') {
+      d = `M${w} 0V${y - 40}C${w} ${y + 8} ${w * .7} ${y} ${w / 2} ${y}S0 ${y - 8} 0 ${y + 40}`;
+    } else {
+      d = `M${w} 0V${y - 10}Q${w} ${y} ${w - 10} ${y}H${w * .75}`;
+      const n = Math.round(w * .5 / 17), step = w * .5 / n;
+      for (let k = 0; k < n; k++) {
+        const x = w * .75 - k * step;
+        d += `C${x - step * 1.6} ${y} ${x - step * 1.4} ${y - 17} ${x - step * .5} ${y - 17}S${x + step * .5} ${y} ${x - step} ${y}`;
+      }
+      d += `H10Q0 ${y} 0 ${y + 10}V${h}`;
+    }
+    svg.style.width = w + 'px'; svg.style.height = h + 'px';
+    svg.style.top = svg.style.left = half + 'px';
+    svg.firstElementChild.setAttribute('d', d);
+  }
+}
+
 // ---------- Saved progress (localStorage) ----------
 const SAVE_KEY = 'bossGame.v1';
 let save = { coins: 0, bonus: { fifty: 0, hint: 0, skip: 0 }, beaten: [], hard: [], cycle: {}, mistakes: { la: [], calc: [], phys: [] }, stats: {} };
@@ -2796,23 +2981,32 @@ function show(id) {
 let course = null;   // 'la', 'calc' or 'phys'
 
 // Reset progress on this device only (R10). The first click asks, the second click resets.
-const RESET_LABEL = '🔄 איפוס התקדמות';
+const RESET_LABEL = 'איפוס התקדמות';
 let resetArmed = false;
 function resetClick() {
+  const btn = $('resetBtn');
   if (!resetArmed) {
     resetArmed = true;
-    $('resetBtn').textContent = '⚠️ בטוח? לחץ שוב כדי למחוק הכול';
+    btn.textContent = 'בטוח? לחץ שוב כדי למחוק הכול';
+    btn.classList.add('armed');
     return;
   }
-  try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
   save = { coins: 0, bonus: { fifty: 0, hint: 0, skip: 0 }, beaten: [], hard: [], cycle: {}, mistakes: { la: [], calc: [], phys: [] }, stats: {} };
+  store();
   showStart();
 }
 
 function showStart() {
   resetArmed = false;
+  setCourse(null);
   $('resetBtn').textContent = RESET_LABEL;
+  $('resetBtn').classList.remove('armed');
   $('startCoins').textContent = save.coins;
+  for (const el of document.querySelectorAll('[data-progress]')) {
+    const bosses = COURSES[el.dataset.progress].bosses;
+    const n = bosses.filter(b => save.beaten.includes(b.id)).length;
+    el.textContent = n ? `ניצחת ${n} מתוך ${bosses.length} בוסים` : `${bosses.length} בוסים מחכים`;
+  }
   show('start');
 }
 
@@ -2824,36 +3018,40 @@ function isUnlocked(bosses, i) {
 
 function showMap() {
   const c = COURSES[course];
-  $('mapTitle').textContent = c.title;
+  $('mapTitle').textContent = c.title.replace(/^\S+\s/, '');   // without the emoji
   $('mapCoins').textContent = save.coins;
   const list = $('bossList');
   list.innerHTML = '';
   c.bosses.forEach((b, i) => {
     const beaten = save.beaten.includes(b.id);
+    const hard = save.hard.includes(b.id);
     const open = isUnlocked(c.bosses, i);
-    const btn = document.createElement('button');
-    btn.className = 'boss' + (open ? '' : ' locked') + (open && !beaten ? ' open' : '');
-    btn.innerHTML = `<span class="emo">${b.emo}</span>
-      <span class="info"><div class="name">שלב ${i + 1}: ${b.name}</div>
-      <div class="topic">${b.topic}</div>
-      <div class="need">צריך ${need(i)} ${i === 0 ? 'תשובה נכונה' : 'תשובות נכונות'} · ${b.qs.length} שאלות</div>
-      ${open ? '' : `<div class="need">🔒 נפתח אחרי ניצחון בשלב ${i}</div>`}</span>
-      <span class="state">${beaten ? '✅' : open ? '⚔️' : '🔒'}${save.hard.includes(b.id) ? '🔥' : ''}</span>`;
-    if (open) btn.onclick = () => startBattle(i);
-    list.appendChild(btn);
-    if (beaten && !b.notebook) {   // hard mode opens after the boss is beaten (R9)
+    const row = document.createElement('div');
+    row.className = 'stage' + (open ? '' : ' locked');
+    const nextOpen = i + 1 < c.bosses.length && isUnlocked(c.bosses, i + 1) && (beaten || !c.bosses[i + 1].mixed);
+    row.innerHTML = (i + 1 < c.bosses.length ? `<svg class="track0${nextOpen ? '' : ' off'}" aria-hidden="true"><path d=""/></svg>` : '') +
+      `<button class="token${open && !beaten ? ' now' : ''}" ${open ? '' : 'disabled'} aria-label="שלב ${i + 1}: ${b.name}${open ? '' : ', נעול'}">
+        ${mon(b.id, open ? (beaten ? 'ko' : '') : 'sketch')}<span class="num">${i + 1}</span></button>
+      <div class="info"><div class="name">${b.name}</div><div class="topic">${b.topic}</div>
+        <div class="need">${open ? `צריך ${need(i) === 1 ? 'תשובה נכונה אחת' : `${need(i)} תשובות נכונות`} <span class="nb">(יש ${b.qs.length} שאלות)</span>` : `${ic('lock')} נפתח אחרי ניצחון בשלב ${i} <span class="nb">(${b.qs.length} שאלות)</span>`}</div>
+        ${beaten ? `<div class="won">${ic('check')} ניצחת</div>` : ''}</div>`;
+    row.querySelector('.token').onclick = () => startBattle(i);
+    if (beaten) {   // hard mode opens after the boss is beaten (R9)
       const hb = document.createElement('button');
-      hb.className = 'hardBtn';
-      hb.textContent = `🔥 מצב קשה: ${HARD_HP} תשובות נכונות`;
+      hb.className = 'hardBtn' + (hard ? ' done' : '');
+      hb.innerHTML = `${ic('flame')} ${hard ? 'ניצחת במצב קשה' : `מצב קשה: ${HARD_HP} תשובות`}`;
       hb.onclick = () => startBattle(i, true);
-      list.appendChild(hb);
+      row.querySelector('.info').appendChild(hb);
     }
+    list.appendChild(row);
   });
   const n = mistakeIds().length;
   const nb = $('notebookBtn');
-  nb.innerHTML = n ? `<span class="emo">📕</span>מחברת טעויות (${n})` : '<span class="emo">📕</span>מחברת הטעויות ריקה';
+  nb.innerHTML = ic('book') + (n ? ` טעויות (${n})` : ' אין טעויות');
+  nb.setAttribute('aria-label', n ? `מחברת טעויות (${n})` : 'מחברת הטעויות ריקה');
   nb.disabled = n === 0;
   show('map');
+  drawTracks();
 }
 
 // ---------- Mistakes notebook (R13) ----------
@@ -2864,7 +3062,7 @@ function mistakeIds() {
 function startNotebook() {
   const ids = mistakeIds();
   if (!ids.length) return;
-  const boss = { emo: '📕', name: 'מחברת טעויות', qs: ids.map(id => QBYID[id]) };
+  const boss = { id: 'notebook', name: 'מחברת טעויות', qs: ids.map(id => QBYID[id]) };
   fight = { notebook: true, boss, hp: ids.length, max: ids.length, hearts: HEARTS, queue: ids.map((_, k) => k) };
   $('openFormulas').hidden = !SHEETS[course];
   $('bonusRow').hidden = true;   // no bonuses in the notebook
@@ -2875,9 +3073,9 @@ function startNotebook() {
 
 // ---------- Shop (R4) ----------
 const SHOP = [
-  { key: 'fifty', emo: '✂️', name: '50/50', price: 10, desc: 'מוחק תשובות שגויות. נשארות 2 תשובות, ואחת מהן נכונה.' },
-  { key: 'hint', emo: '💡', name: 'רמז', price: 5, desc: 'מראה רמז לשאלה.' },
-  { key: 'skip', emo: '⏭️', name: 'דילוג', price: 15, desc: 'מחליף את השאלה בשאלה אחרת, בלי לאבד לב.' },
+  { key: 'fifty', emo: 'half', name: '50/50', price: 10, desc: 'מוחק תשובות שגויות. נשארות 2 תשובות, ואחת מהן נכונה.' },
+  { key: 'hint', emo: 'bulb', name: 'רמז', price: 5, desc: 'מראה רמז לשאלה.' },
+  { key: 'skip', emo: 'skip', name: 'דילוג', price: 15, desc: 'מחליף את השאלה בשאלה אחרת, בלי לאבד לב.' },
 ];
 let shopReturn = showStart;   // where the back button of the shop goes
 
@@ -2889,13 +3087,12 @@ function showShop(back) {
   for (const it of SHOP) {
     const row = document.createElement('div');
     row.className = 'item';
-    row.innerHTML = `<span class="emo">${it.emo}</span>
-      <span class="info"><div class="name"><b>${it.name}</b></div>
-      <div class="desc">${it.desc}</div>
-      <div class="have">יש לך: ${save.bonus[it.key]}</div></span>`;
+    row.innerHTML = `${ic(it.emo)}<div class="info"><div class="name">${it.name}</div>
+      <div class="desc">${it.desc}</div><div class="have">יש לך: ${save.bonus[it.key]}</div></div>`;
     const b = document.createElement('button');
     b.className = 'btn';
-    b.textContent = `🪙 ${it.price}`;
+    b.innerHTML = `${ic('coin')} ${it.price}`;
+    b.setAttribute('aria-label', `קנה ${it.name} ב־${it.price} מטבעות`);
     b.disabled = save.coins < it.price;
     b.onclick = () => buy(it);
     row.appendChild(b);
@@ -2910,7 +3107,7 @@ function buy(it) {
   save.bonus[it.key]++;
   store();
   showShop();
-  $('shopMsg').textContent = `קנית ${it.name}! ${it.emo}`;
+  $('shopMsg').textContent = `קנית ${it.name}`;
 }
 
 // ---------- Battle ----------
@@ -2949,11 +3146,17 @@ function startBattle(i, hard = false) {
 }
 
 function drawStatus() {
-  $('bBoss').textContent = fight.boss.emo;
-  $('bName').textContent = fight.boss.name + (fight.hard ? ' · 🔥 מצב קשה' : '');
-  $('hpFill').style.width = (100 * fight.hp / fight.max) + '%';
-  $('hpText').textContent = fight.notebook ? (fight.hp === 1 ? 'נשארה שאלה אחת' : `נשארו ${fight.hp} שאלות`) : `חיים: ${fight.hp} / ${fight.max}`;
-  $('hearts').textContent = fight.notebook ? '' : '❤️'.repeat(fight.hearts) + '🖤'.repeat(HEARTS - fight.hearts);
+  const f = fight, bar = $('hpFill');
+  $('arena').classList.toggle('hard', !!f.hard);
+  $('bBoss').innerHTML = mon(f.boss.id, f.hp <= 0 ? 'ko' : '');
+  $('bName').textContent = f.boss.name + (f.hard ? ' (מצב קשה)' : '');
+  // one square for every right answer still needed; a long notebook gets one continuous bar
+  bar.classList.toggle('long', f.max > 10);
+  bar.innerHTML = f.max > 10 ? `<i class="on" style="width:${100 * f.hp / f.max}%"></i>`
+    : Array.from({ length: f.max }, (_, k) => `<i class="${k < f.hp ? 'on' : ''}"></i>`).join('');
+  $('hpText').textContent = f.notebook ? (f.hp === 1 ? 'נשארה שאלה אחת' : `נשארו ${f.hp} שאלות`) : `חיים: ${f.hp} / ${f.max}`;
+  $('hearts').innerHTML = f.notebook ? '' : Array.from({ length: HEARTS }, (_, k) => ic('heart', k < f.hearts ? 'on' : 'off')).join('');
+  $('hearts').setAttribute('aria-label', f.notebook ? '' : `נשארו ${f.hearts} לבבות`);
 }
 
 function nextQuestion() {
@@ -2986,9 +3189,9 @@ function nextQuestion() {
 // Bonus buttons above the question. Each one can be used once per question, and only before answering.
 function drawBonuses() {
   const b = save.bonus, u = fight.used, done = fight.answered;
-  $('useFifty').textContent = `✂️ 50/50 (${b.fifty})`;
-  $('useHint').textContent = `💡 רמז (${b.hint})`;
-  $('useSkip').textContent = `⏭️ דילוג (${b.skip})`;
+  $('useFifty').innerHTML = `${ic('half')} 50/50 <span class="n">(${b.fifty})</span>`;
+  $('useHint').innerHTML = `${ic('bulb')} רמז <span class="n">(${b.hint})</span>`;
+  $('useSkip').innerHTML = `${ic('skip')} דילוג <span class="n">(${b.skip})</span>`;
   $('useFifty').disabled = done || u.fifty || b.fifty < 1;
   $('useHint').disabled = done || u.hint || b.hint < 1;
   $('useSkip').disabled = done || b.skip < 1;
@@ -3007,7 +3210,7 @@ function useFifty() {
 
 function useHint() {
   const box = $('hintBox');
-  box.innerHTML = '💡 ' + fight.boss.qs[fight.qi].h;
+  box.innerHTML = ic('bulb') + ' ' + fight.boss.qs[fight.qi].h;
   box.hidden = false;
   save.bonus.hint--; fight.used.hint = true; store(); drawBonuses();
 }
@@ -3028,6 +3231,7 @@ function answer(k) {
   const buttons = [...$('opts').children];
   buttons.forEach(b => b.disabled = true);
   buttons[q.a].classList.add('right');
+  buttons[q.a].insertAdjacentHTML('beforeend', ic('check', 'mark'));
   fight.answered = true;
   drawBonuses();
   const right = k === q.a;
@@ -3042,6 +3246,7 @@ function answer(k) {
     }
   } else {
     buttons[k].classList.add('wrong');
+    buttons[k].insertAdjacentHTML('beforeend', ic('close', 'mark'));
     replay(document.body, 'hurt');
     if (fight.notebook) {
       fight.queue.push(fight.queue.shift());   // comes back after the others, no heart lost
@@ -3053,10 +3258,10 @@ function answer(k) {
   store();
   drawStatus();
   const fb = $('feedback');
-  const good = fight.notebook ? '✅ נכון! השאלה יצאה מהמחברת' : '✅ נכון! פגעת בבוס';
-  fb.innerHTML = `<div class="title">${right ? good : `❌ לא נכון. התשובה הנכונה: ${LETTERS[q.a]}`}</div>
+  const good = fight.notebook ? 'נכון! השאלה יצאה מהמחברת' : 'נכון! פגעת בבוס';
+  fb.innerHTML = `<div class="title ${right ? 'ok' : 'no'}">${right ? good : `לא נכון. התשובה הנכונה: ${LETTERS[q.a]}`}</div>
     <div>${q.e}</div><div class="src">מקור: ${q.s}</div>
-    <div class="row" style="margin-top:10px"><button class="btn" id="next">המשך ←</button></div>`;
+    <div class="row" style="margin-top:12px"><button class="btn" id="next">המשך ${ic('next')}</button></div>`;
   fb.hidden = false;
   $('next').onclick = afterAnswer;
   fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -3064,7 +3269,7 @@ function answer(k) {
 
 function afterAnswer() {
   if (fight.notebook && fight.hp <= 0) {
-    return endScreen('📕✅', 'המחברת ריקה!', 'ענית נכון על כל השאלות שטעית בהן.', [['למפה', showMap]]);
+    return endScreen(mon('notebook', 'ko'), 'המחברת ריקה!', 'ענית נכון על כל השאלות שטעית בהן.', [['למפה', showMap]]);
   }
   if (fight.hp <= 0) return win();
   if (fight.hearts <= 0) return lose();
@@ -3075,7 +3280,6 @@ function afterAnswer() {
 // ---------- Formula sheet panel (R11) ----------
 function openFormulas() {
   if (!SHEETS[course]) return;
-  $('drawerTitle').textContent = '📜 דף נוסחאות';
   $('drawerBody').innerHTML = SHEETS[course];
   $('drawer').hidden = false;
   $('shade').hidden = false;
@@ -3102,17 +3306,17 @@ function showWeak() {
     const color = now < 60 ? 'bad' : now < 80 ? 'mid' : '';
     const k = s.last && s.last.length ? s.last.length : s.n;
     // improvement shows only when there is older history to compare with
-    const trend = s.n > k ? (now - all >= 10 ? ' · <b class="up">📈 משתפר</b>' : all - now >= 10 ? ' · <b class="down">📉 ירידה</b>' : '') : '';
+    const trend = s.n > k ? (now - all >= 10 ? ` <b class="up">${ic('up')} משתפר</b>` : all - now >= 10 ? ` <b class="down">${ic('down')} ירידה</b>` : '') : '';
     const row = document.createElement('div');
     row.className = 'wrow';
-    row.innerHTML = `<div class="wname">${b.emo} שלב ${i + 1}: ${b.topic}</div>
+    row.innerHTML = `${mon(b.id)}<div class="wname">שלב ${i + 1}: ${b.topic}</div>
       <div class="bar"><span class="track"><span class="fill ${color}" style="display:block;width:${now}%"></span></span>
       <span class="num">עכשיו ${now}%</span></div>
-      <div class="wsub">ב־${k} התשובות האחרונות · בסך הכול ${all}% (${s.r}/${s.n})${trend}</div>`;
+      <div class="wsub">ב־${k} התשובות האחרונות, בסך הכול ${all}% (${s.r}/${s.n})${trend}</div>`;
     if (isUnlocked(bosses, i)) {
       const go = document.createElement('button');
       go.className = 'btn gray';
-      go.textContent = '⚔️ לקרב';
+      go.textContent = 'לקרב';
       go.onclick = () => startBattle(i);
       row.appendChild(go);
     }
@@ -3120,7 +3324,7 @@ function showWeak() {
   }
   if (empty.length && done.length) {
     list.insertAdjacentHTML('beforeend', '<h3>עוד לא ענית</h3>' +
-      empty.map(({ b, i }) => `<div class="wname dim">${b.emo} שלב ${i + 1}: ${b.topic}</div>`).join(''));
+      empty.map(({ b, i }) => `<div class="wname dim">שלב ${i + 1}: ${b.topic}</div>`).join(''));
   }
   show('weak');
 }
@@ -3143,12 +3347,12 @@ function showExamSetup() {
   for (const b of bosses) {
     const row = document.createElement('label');
     row.className = 'tpick';
-    row.innerHTML = `<input type="checkbox" checked value="${b.id}"><span>${b.emo} ${b.topic}</span><span class="cnt">${b.qs.length}</span>`;
+    row.innerHTML = `<input type="checkbox" checked value="${b.id}"><span>${b.topic}</span><span class="cnt">${b.qs.length}</span>`;
     row.querySelector('input').onchange = readTopics;
     list.appendChild(row);
   }
   drawChips('examCount', EXAM_COUNTS, 'count', n => `${n}`);
-  drawChips('examTime', EXAM_MINUTES, 'minutes', n => n === 0 ? '♾️ ללא הגבלה' : n < 60 ? `${n} דק׳` : n === 60 ? 'שעה' : 'שעתיים');
+  drawChips('examTime', EXAM_MINUTES, 'minutes', n => n === 0 ? 'ללא הגבלה' : n < 60 ? `${n} דק׳` : n === 60 ? 'שעה' : 'שעתיים');
   $('examMsg').textContent = '';
   show('examSetup');
 }
@@ -3209,16 +3413,16 @@ function tickExam() {
   const t = $('examTimer');
   if (!exam.end) {   // no limit: the timer counts up and the exam never ends by itself
     const s = Math.round((Date.now() - exam.start) / 1000);
-    t.textContent = `⏱️ ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    t.innerHTML = ic('clock') + `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
     return;
   }
   if (exam.late) {   // went on after the time: count the extra time
     const s = Math.round((Date.now() - exam.end) / 1000);
-    t.textContent = `⏰ +${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    t.innerHTML = ic('clock') + `+${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
     return;
   }
   const left = Math.max(0, Math.round((exam.end - Date.now()) / 1000));
-  t.textContent = `⏱️ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+  t.innerHTML = ic('clock') + `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
   t.classList.toggle('low', left < 60);
   if (left === 0 && !exam.asked) timeUp();
 }
@@ -3310,10 +3514,9 @@ function finishExam() {
   const spent = Math.round((Date.now() - exam.start) / 1000);
   let time = `זמן: ${mmss(exam.minutes ? Math.min(exam.minutes * 60, spent) : spent)}`;
   if (exam.late) time += ` + ${mmss(Math.max(0, spent - exam.minutes * 60))} אחרי הזמן`;
-  $('resEmo').textContent = score >= 85 ? '🏆' : score >= 55 ? '👍' : '📚';
-  $('resScore').textContent = `ציון: ${score}`;
-  $('resText').innerHTML = `${exam.asked ? '⏰ הזמן נגמר. ' : ''}ענית נכון על ${right} מתוך ${items.length} · ${time}` +
-    (exam.late ? `<br>🕒 נכון אחרי הזמן: ${late} (לא נכנס לציון)` : '');
+  $('resScore').textContent = score;
+  $('resText').innerHTML = `${exam.asked ? 'הזמן נגמר. ' : ''}ענית נכון על ${right} מתוך ${items.length}. ${time}` +
+    (exam.late ? `<br>נכון אחרי הזמן: ${late} (לא נכנס לציון)` : '');
   // score per topic (in time only)
   const per = {};
   items.forEach((it, k) => {
@@ -3332,7 +3535,7 @@ function toggleReview() {
   const list = $('resList');
   if (!list.hidden) { list.hidden = true; $('resReview').textContent = 'עבור על המבחן'; return; }
   const { items, ans } = exam;
-  const MARK = { right: '✅ נכון', late: '🕒 נכון אחרי הזמן', wrong: '❌ לא נכון', empty: '⚪ לא ענית' };
+  const MARK = { right: 'נכון', late: 'נכון אחרי הזמן', wrong: 'לא נכון', empty: 'לא ענית' };
   list.innerHTML = items.map((it, k) => {
     const q = it.q, st = examStatus(k);
     // show the answer that counted: the in-time one, unless it was fixed after the time
@@ -3340,9 +3543,9 @@ function toggleReview() {
     const mark = MARK[st];
     const opts = q.o.map((text, j) => {
       const cls = j === q.a ? (st === 'late' ? ' late' : ' right') : j === mine ? ' wrong' : '';
-      return `<div class="opt${cls}"><span class="lbl">${LETTERS[j]}</span><span>${text}</span></div>`;
+      return `<div class="opt${cls}"><span class="lbl">${LETTERS[j]}</span><span>${text}</span>${j === q.a ? ic('check', 'mark') : j === mine ? ic('close', 'mark') : ''}</div>`;
     }).join('');
-    return `<div class="rev"><div class="qhead">שאלה ${k + 1} · ${it.topic} · ${mark}</div>
+    return `<div class="rev"><div class="qhead"><b>שאלה ${k + 1}: ${mark}</b><br>${it.topic}</div>
       <div class="qtext">${q.q}</div><div class="opts">${opts}</div>
       <div class="feedback"><div>${q.e}</div><div class="src">מקור: ${q.s}</div></div></div>`;
   }).join('');
@@ -3352,8 +3555,9 @@ function toggleReview() {
 }
 
 // ---------- Win / lose ----------
-function endScreen(emo, title, text, buttons) {
-  $('endEmo').textContent = emo;
+function endScreen(art, title, text, buttons) {
+  $('endEmo').innerHTML = art;
+  $('endEmo').classList.toggle('won', art.includes('mon ko'));
   $('endTitle').textContent = title;
   $('endText').textContent = text;
   const row = $('endButtons');
@@ -3378,22 +3582,23 @@ function win() {
   store();
   const bosses = COURSES[course].bosses;
   const buttons = [];
-  if (i + 1 < bosses.length) buttons.push(['לבוס הבא ⚔️', () => startBattle(i + 1)]);
+  if (i + 1 < bosses.length) buttons.push(['לבוס הבא', () => startBattle(i + 1)]);
   buttons.push(['למפה', showMap, true]);
-  endScreen(hard ? '🔥🏆' : '🏆', `ניצחת את ${boss.name}${hard ? ' במצב קשה' : ''}!`, `קיבלת ${reward} מטבעות זהב 🪙 (יש לך ${save.coins})`, buttons);
+  endScreen(mon(boss.id, 'ko'), `ניצחת את ${boss.name}${hard ? ' במצב קשה' : ''}!`, `קיבלת ${reward} מטבעות זהב (יש לך ${save.coins})`, buttons);
 }
 
 function lose() {
   const { i, hard } = fight;
-  endScreen('💀', `${fight.boss.name} ניצח הפעם`, 'נגמרו הלבבות. קרא שוב את ההסברים ונסה עוד פעם.',
-    [['שוב ⚔️', () => startBattle(i, hard)], ['למפה', showMap, true]]);
+  endScreen(mon(fight.boss.id), `${fight.boss.name} ניצח הפעם`, 'נגמרו הלבבות. קרא שוב את ההסברים ונסה עוד פעם.',
+    [['שוב', () => startBattle(i, hard)], ['למפה', showMap, true]]);
 }
 
 // ---------- Buttons ----------
-for (const b of document.querySelectorAll('[data-course]')) {
-  b.onclick = () => { course = b.dataset.course; showMap(); };
+for (const b of document.querySelectorAll('button[data-course]')) {
+  b.onclick = () => { setCourse(b.dataset.course); showMap(); };
 }
 $('mapBack').onclick = showStart;
+window.addEventListener('resize', () => { if (!$('map').hidden) drawTracks(); });
 $('flee').onclick = showMap;
 $('openFormulas').onclick = openFormulas;
 $('closeFormulas').onclick = closeFormulas;
@@ -3422,6 +3627,9 @@ $('useFifty').onclick = useFifty;
 $('useHint').onclick = useHint;
 $('useSkip').onclick = useSkip;
 
+for (const el of document.querySelectorAll('[data-ic]')) el.outerHTML = ic(el.dataset.ic);
+$('title').innerHTML = titleArt();
+for (const el of document.querySelectorAll('[data-mon]')) el.outerHTML = mon(el.dataset.mon);
 showStart();
 </script>
 </body>
