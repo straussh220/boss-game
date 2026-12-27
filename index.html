@@ -227,6 +227,8 @@
   .exrow select, .exrow input { grid-column: 1 / -1; width: 100%; min-height: 46px; padding: 4px 10px; font: inherit; color: var(--ink); background: var(--paper); border: 2.5px solid var(--edge); border-radius: 9px; } .exrow input { direction: ltr; text-align: center; font-weight: 700; }
   #accLearn bdi { display: inline-block; }
   .hintbox { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--soft); } .hintbox .row { margin-top: 10px; }
+  .why { margin: 8px 0 0; color: var(--ink); } ul.why { padding-inline-start: 20px; } .why li { margin: 2px 0; }
+  .extime { min-height: 1.6em; text-align: center; } #accBookBtn { margin: 0 0 14px; } #accReview { margin-bottom: 18px; }
   .explain { margin: 14px 0; padding: 12px 16px; background: var(--sheet); border-radius: 12px; line-height: 1.7; }
   .explain summary { cursor: pointer; font-weight: 700; } .explain p, .explain ul { margin: 8px 0; } .explain ul { padding-inline-start: 22px; }
   .deed { font-size: 1.2em; font-weight: 700; line-height: 1.5; margin: 4px 0 14px; }
@@ -387,6 +389,7 @@
     </div>
     <h2>חשבונאות</h2>
     <p class="sub">בחרו חלק.</p>
+    <button class="btn gray wide" id="accBookBtn"></button>
     <div id="accParts"></div>
   </section>
 
@@ -433,6 +436,7 @@
       <p>כל פעולה משנה לפחות שני חשבונות, והשוויון תמיד נשמר. ליד הוצאה או משיכה מסמנים "קטן", כי הן מקטינות את זכויות הבעלים.</p>
       </div>
     </details>
+    <details class="explain" id="accPrev" hidden><summary>מה היה לפני השאלה הזאת?</summary><div></div></details>
     <div id="accData"></div>
     <div class="qcard">
       <div class="deed" id="accDeed"></div>
@@ -467,6 +471,9 @@
       <button class="btn gray" id="accExamBack"><i data-ic="back"></i>יציאה</button>
       <span class="qhead" id="accExamCount"></span>
     </div>
+    <div class="extime"><span class="timer" id="accExamTimer"></span></div>
+    <div class="feedback" id="accTimeUp" role="status" hidden><div class="title no">הזמן נגמר</div><div>הציון נקבע לפי מה שענית עד עכשיו. אפשר להגיש, או להמשיך לתרגול בלבד.</div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="accTimeHand">להגיש</button><button class="btn gray" id="accTimeGo">להמשיך</button></div></div>
     <div id="accExamBody"></div>
     <p class="msg" id="accExamMsg" role="status"></p>
     <div class="row" id="accExamNav"></div>
@@ -477,6 +484,8 @@
     <div class="topbar"><button class="btn gray" id="accExamEndBack"><i data-ic="back"></i>חזרה</button></div>
     <h1 id="accMark"></h1>
     <p class="sub center" id="accMarkText"></p>
+    <div id="accReview"></div>
+    <h3>הפתרונות</h3>
     <div id="accMarkBody"></div>
     <div class="row" id="accMarkButtons" style="margin-top:18px"></div>
   </section>
@@ -3088,7 +3097,7 @@ function drawTracks() {
 
 // ---------- Saved progress (localStorage) ----------
 const SAVE_KEY = 'bossGame.v1';
-let save = { coins: 0, bonus: { fifty: 0, hint: 0, skip: 0 }, beaten: [], hard: [], cycle: {}, mistakes: { la: [], calc: [], phys: [] }, stats: {}, acc: {} };
+let save = { coins: 0, bonus: { fifty: 0, hint: 0, skip: 0 }, beaten: [], hard: [], cycle: {}, mistakes: { la: [], calc: [], phys: [] }, stats: {}, acc: {}, accBad: [] };
 try {
   const raw = localStorage.getItem(SAVE_KEY);
   if (raw) save = Object.assign(save, JSON.parse(raw));
@@ -3096,6 +3105,7 @@ try {
 if (!save.cycle) save.cycle = {};
 if (!save.hard) save.hard = [];
 if (!save.mistakes) save.mistakes = {};
+if (!save.accBad) save.accBad = [];   // accounting steps to practice again (R18)
 for (const key of Object.keys(COURSES)) if (!save.mistakes[key]) save.mistakes[key] = [];   // one list per course, also for a new course
 if (!save.stats) save.stats = {};   // right answers / answers per boss (R17)
 if (!save.acc) save.acc = {};   // accounting: next action per business (R18)
@@ -3136,7 +3146,7 @@ function resetClick() {
     btn.classList.add('armed');
     return;
   }
-  save = { coins: 0, bonus: { fifty: 0, hint: 0, skip: 0 }, beaten: [], hard: [], cycle: {}, mistakes: { la: [], calc: [], phys: [] }, stats: {}, acc: {} };
+  save = { coins: 0, bonus: { fifty: 0, hint: 0, skip: 0 }, beaten: [], hard: [], cycle: {}, mistakes: { la: [], calc: [], phys: [] }, stats: {}, acc: {}, accBad: [] };
   store();
   showStart();
 }
@@ -4993,7 +5003,7 @@ function makeExam(seed) {
     () => { const cl = T(40, 90), inv = T(20, 60), qk = one([0.8, 1.2, 1.5, 2]); return mc(9, `נכסים שוטפים ${N(cl * qk + inv)} ש״ח, מזה מלאי ${N(inv)}. התחייבויות שוטפות ${N(cl)}. כמה היחס המהיר?`, qk, [(cl * qk + inv) / cl, inv / cl, 1 / qk, qk + 1], 'מפחיתים את המלאי, ומחלקים בהתחייבויות השוטפות.', ''); },
   ];
   const know = Q18.filter(s => s.id.startsWith('g-know')).flatMap(s => s.tasks);
-  const facts = mix(know).slice(0, 4).map(t => { const o = mix(t.o); return exM(t.p, t.q, o, o.indexOf(t.o[0]), t.e); });
+  const facts = mix(know).slice(0, 4).map(t => { const o = mix(t.o); return exM(t.p, t.q, o, o.indexOf(t.o[0]), t.more ? `${t.e} ${t.more}` : t.e); });
   return { firm: `${one(['אלמוג', 'גפן', 'דקל', 'ורד', 'כוכב הים', 'נרקיס', 'ספיר', 'שחף', 'תמר'])} בע״מ, 31.12.2026 (חברה מומצאת)`, rows: mix(list), mc: mix(makers).slice(0, 6).map(f => f()).concat(facts) };
 }
 
@@ -5149,6 +5159,9 @@ function showAcc() {
     }
     box.appendChild(d);
   }
+  const bad = accBadIds().length;
+  $('accBookBtn').disabled = !bad;
+  $('accBookBtn').textContent = bad ? `תרגול טעויות (${bad})` : 'תרגול טעויות: אין כרגע';
   show('accMap');
 }
 
@@ -5159,32 +5172,34 @@ function showAccPart(n) {
   $('accSets').innerHTML = '';
   for (const set of accPartSets(n)) {
     const s = accState(set);
-    if (n === 19) { accButton($('accSets'), set.name, `${set.about} ${s.on ? 'ממשיכים מאיפה שעצרת.' : ''}${s.done ? ` <span class="won">הציון הכי טוב: ${s.best}</span>` : ''}`, () => openExam(set)); continue; }
+    if (n === 19) { accButton($('accSets'), set.name, `${set.about} ${s.on ? 'ממשיכים מאיפה שעצרת.' : ''}${s.done ? ` <span class="won">הציון הכי טוב: ${s.best}</span>` : ''}`, () => openExam(set)); if (s.done && !s.on) accButton($('accSets'), `הציון האחרון: ${s.mark}`, `הפתרונות של "${set.name}", ועל מה לחזור.`, () => { exNow = { set, s, data: exData(set, s) }; showExamEnd(); }); continue; }
     const w = accWords(set);
     accButton($('accSets'), set.name, `${s.pos ? `ממשיכים מ${w.one} ${s.pos + 1} מתוך ${set.tasks.length}` : `${set.tasks.length} ${w.many}`}${s.done ? ' <span class="won">✓ סיימת</span>' : ''}`, () => openAcc(set));
   }
   show('accPart');
 }
 
-function openAcc(set) {
-  const k = accState(set).pos, task = set.tasks[k], mode = accMode(task), kind = accKind(set), w = accWords(set), names = accNames(set, task), write = mode === 'jr' || mode === 'sort';
-  accNow = { set, k, task, mode, rows: mode === 'calc' ? [{ id: 'calc', sign: 1, text: '' }] : [], tried: false, misses: 0, hint: false, over: false };
+// book = practicing mistakes: one step, without moving the place in the exercise.
+function openAcc(set, k = accState(set).pos, book = false) {
+  const task = set.tasks[k], mode = accMode(task), kind = accKind(set), w = accWords(set), names = accNames(set, task), write = mode === 'jr' || mode === 'sort';
+  accNow = { set, k, book, task, mode, rows: mode === 'calc' ? [{ id: 'calc', sign: 1, text: '' }] : [], tried: false, misses: 0, hint: false, over: false };
   $('accAbout').textContent = set.about;
-  $('accAbout').hidden = k > 0;
+  $('accAbout').hidden = k > 0 || book;
+  accBefore(accNow);
   $('accIdentity').hidden = kind !== 'eq' && kind !== 'bal';
   $('balHow').hidden = kind !== 'bal';
   $('accHow').hidden = kind !== 'eq';
   const learn = kind === 'pl' ? PL_LEARN : set.learn || '';
   $('accLearn').innerHTML = acM(learn);
   $('accExplain').hidden = kind === 'q' && !learn;
-  $('accExplain').open = k === 0 && !accState(set).done && (kind !== 'pl' || set === PL_SETS[0]);
+  $('accExplain').open = k === 0 && !book && !accState(set).done && (kind !== 'pl' || set === PL_SETS[0]);
   const data = task.d !== undefined ? task.d : set.d || '';
   $('accData').innerHTML = acM(data);
   $('accData').hidden = !data;
   $('accGroups').hidden = $('accNone').hidden = !write;
   $('accNone').textContent = w.none;
   $('accCheck').hidden = mode === 'pick';
-  $('accCount').textContent = `${set.name} · ${k + 1} מתוך ${set.tasks.length}`;
+  $('accCount').textContent = book ? `תרגול טעויות · נשארו ${accQueue.length}` : `${set.name} · ${k + 1} מתוך ${set.tasks.length}`;
   $('accDeed').innerHTML = acM(task.t);
   $('accInput').hidden = false;
   $('accShow').hidden = true;
@@ -5386,11 +5401,14 @@ function accSolution(set, task, mode) {
 }
 
 function endAccTask(right) {
-  const { set, k, task, mode } = accNow, s = save.acc[set.id] = accState(set);
+  const { set, k, task, mode, book } = accNow, clean = right && !accNow.tried, id = `${set.id}#${k + 1}`;
   accNow.over = true;
-  if (right && !accNow.tried) s.ok++;
+  save.accBad = save.accBad.filter(x => x !== id).concat(clean ? [] : id);
+  if (book) accQueue.shift();
+  const s = book ? {} : save.acc[set.id] = accState(set);
+  if (clean) s.ok++;
   s.pos = k + 1;
-  const last = s.pos === set.tasks.length;
+  const last = !book && s.pos === set.tasks.length;
   const ok = s.ok;
   if (last) { s.pos = 0; s.ok = 0; s.done = true; }   // the next visit starts again
   store();
@@ -5402,10 +5420,10 @@ function endAccTask(right) {
   for (const b of $('accOpts').children) { b.disabled = true; if (+b.dataset.i === task.c) { b.classList.add('right'); b.insertAdjacentHTML('beforeend', ic('check', 'mark')); } }
   const from = task.src || set.src, src = task.p ? GEN_SRC + accPartLabel(task.p) : 'מקור: ' + (typeof from === 'function' ? from(k + 1) : from);
   const fb = $('accFeedback');
-  fb.innerHTML = `<div class="title ${right ? 'ok' : ''}">${right ? 'נכון!' : 'הפתרון'}</div><div>${acM(task.e)}</div><div class="src">${src}</div>
-    <div class="row" style="margin-top:12px"><button class="btn" id="accGo">${last ? 'לסיכום' : accWords(set).go}${ic('next')}</button></div>`;
+  fb.innerHTML = `<div class="title ${right ? 'ok' : ''}">${right ? (book && clean ? 'נכון! השאלה יצאה מהרשימה' : 'נכון!') : 'הפתרון'}</div><div>${acM(task.e)}</div>${accWhy(accNow)}<div class="src">${src}</div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="accGo">${last || (book && !accQueue.length) ? 'לסיכום' : accWords(set).go}${ic('next')}</button></div>`;
   fb.hidden = false;
-  $('accGo').onclick = () => last ? showAccEnd(set, ok) : openAcc(set);
+  $('accGo').onclick = () => book ? nextAccBook() : last ? showAccEnd(set, ok) : openAcc(set);
   $('accBooks').innerHTML = accBooks(set, k + 1);
   fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
@@ -5437,12 +5455,14 @@ const accNoneClick = () => Object.keys(accNow.task.x).length ? accMiss(accWords(
 let exNow = null;   // { set, data, s = saved state, sure = asked once about empty answers }
 const exData = (set, s) => set.random ? makeExam(s.seed) : set;
 
-function openExam(set) {
+function openExam(set, limit) {
+  if (!accState(set).on && limit === undefined) return exStart(set);
   const s = save.acc[set.id] = accState(set);
-  if (!s.on) Object.assign(s, { on: true, page: 0, sec: {}, tot: {}, mc: {}, ...(set.random && { seed: Math.floor(Math.random() * 1e9) }) });
+  if (!s.on) Object.assign(s, { on: true, page: 0, sec: {}, tot: {}, mc: {}, limit, used: 0, inTime: null, late: false, ...(set.random && { seed: Math.floor(Math.random() * 1e9) }) });
   store();
   exNow = { set, s, data: exData(set, s), sure: false };
   drawExam();
+  exClock();
 }
 
 function drawExam() {
@@ -5472,15 +5492,19 @@ const exNumber = t => /\d/.test(t || '') ? Number(t.replace(/[^\d.]/g, '')) * (/
 function handExam() {
   const { s, data } = exNow, empty = data.rows.filter((r, i) => !s.sec[i]).length + EX_TOT.filter(([id]) => exNumber(s.tot[id]) === null).length + data.mc.filter((m, i) => s.mc[i] === undefined).length;
   if (empty && !exNow.sure) { exNow.sure = true; $('accExamMsg').textContent = `נשארו ${empty} מקומות ריקים. אפשר לחזור ולהשלים, או ללחוץ שוב על "הגשת המבחן".`; return; }
-  const r = exSolve(data.rows), good = data.rows.filter((row, i) => s.sec[i] === row[2]).length;
-  const a = 20 * good / data.rows.length, b = 3 * EX_TOT.filter(([id]) => exNumber(s.tot[id]) === r[id]).length, c = 5 * data.mc.filter((m, i) => s.mc[i] === m.c).length;
-  s.mark = Math.round(a + b + c);
-  s.marks = [Math.round(a), b, c];
+  clearInterval(exTimer);
+  Object.assign(s, exGrade(data, s.inTime || s));   // after the time ended, new answers do not count
+  s.full = exGrade(data, s).mark;
   s.best = Math.max(s.best || 0, s.mark);
   s.done = true;
   s.on = false;   // the next visit starts a new exam
   store();
-  showExamEnd(r, good);
+  showExamEnd();
+}
+
+function exGrade(data, ans) {
+  const r = exSolve(data.rows), a = 20 * data.rows.filter((row, i) => ans.sec[i] === row[2]).length / data.rows.length, b = 3 * EX_TOT.filter(([id]) => exNumber(ans.tot[id]) === r[id]).length, c = 5 * data.mc.filter((m, i) => ans.mc[i] === m.c).length;
+  return { mark: Math.round(a + b + c), marks: [Math.round(a), b, c] };
 }
 
 function exReports(data, r) {
@@ -5490,10 +5514,11 @@ function exReports(data, r) {
     <h3>מאזן</h3><table class="books">${['ca', 'li', 'fa', 'oa'].map(part).join('')}${accLine('סך כל הנכסים', r.assets, 'sum')}${part('cl')}${part('nl')}${accHead(EX_SEC.eq)}${list('eq')}${accLine('יתרת רווח ל־31.12', r.close)}${accLine('סך ההתחייבויות וההון', r.liab + r.s.eq + r.close, 'sum')}</table>`;
 }
 
-function showExamEnd(r, good) {
-  const { set, s, data } = exNow, miss = data.rows.map((x, i) => [x, s.sec[i]]).filter(([x, mine]) => x[2] !== mine);
+function showExamEnd() {
+  const { set, s, data } = exNow, r = exSolve(data.rows), good = data.rows.filter((row, i) => s.sec[i] === row[2]).length, miss = data.rows.map((x, i) => [x, s.sec[i]]).filter(([x, mine]) => x[2] !== mine);
   $('accMark').textContent = `הציון: ${s.mark}`;
-  $('accMarkText').textContent = `${s.mark >= 56 ? 'עברת! ' : 'עוד לא 56. עברו על הטעויות ונסו שוב. '}סיווג היתרות: ${s.marks[0]} מתוך 20. סכומי הדוחות: ${s.marks[1]} מתוך 30. שאלות: ${s.marks[2]} מתוך 50.`;
+  $('accMarkText').textContent = `${s.mark >= 56 ? 'עברת! ' : 'עוד לא 56. עברו על הטעויות ונסו שוב. '}סיווג היתרות: ${s.marks[0]} מתוך 20. סכומי הדוחות: ${s.marks[1]} מתוך 30. שאלות: ${s.marks[2]} מתוך 50.${s.used ? ` זמן: ${mmss(Math.round(s.used))}.` : ''}${s.inTime && s.full !== s.mark ? ` עם מה שענית אחרי הזמן: ${s.full}.` : ''}`;
+  drawReview(data, s);
   const fold = (title, html, open) => `<details class="explain" ${open ? 'open' : ''}><summary>${title}</summary>${html}</details>`;
   $('accMarkBody').innerHTML = fold(`סיווג היתרות: ${good} מתוך ${data.rows.length} נכונות`, miss.length ? miss.map(([x, mine]) => `<p><b>${x[0]}</b><br>בחרת: ${EX_SEC[mine] || 'ריק'}. נכון: <b>${EX_SEC[x[2]]}</b>. ${x[4] || ''}</p>`).join('') : '<p>הכול נכון.</p>')
     + fold('הסכומים', acT([['', 'שלך', 'נכון', '']].concat(EX_TOT.map(([id, name]) => { const v = exNumber(s.tot[id]); return [name, v === null ? '–' : accNum(v), accNum(r[id]), v === r[id] ? '✓' : '✗']; }))) + '<p>טעות אחת בתחילת הדוח מזיזה גם את הסכומים שאחריה. חפשו את השורה הראשונה שטעיתם בה.</p>')
@@ -5581,6 +5606,186 @@ function accHint({ set, k, task, mode }) {
   return (mode === 'jr' ? side(1, 'בחובה') + side(-1, 'בזכות') : side(1, 'גדל') + side(-1, 'קטן')) + own;
 }
 
+// ---------- Accounting: a longer explanation after every step ----------
+// What each answer means, for lists of answers that repeat.
+const ACC_MEAN = {
+  'נכס': 'נכס הוא דבר שיש לעסק, או שמגיע לו, ושיביא לו תועלת בהמשך.', 'התחייבות': 'התחייבות היא מה שהעסק חייב לאחרים: כסף, סחורה או שירות.', 'הכנסה': 'הכנסה מגדילה את הרווח, ולכן גם את זכויות הבעלים.', 'הוצאה': 'הוצאה היא משהו שכבר נוצל. היא מקטינה את הרווח, ולכן גם את זכויות הבעלים.',
+  'זכויות בעלים (פלוס)': 'השקעה מגדילה את החלק של הבעלים, אבל לא את הרווח.', 'זכויות בעלים (מינוס)': 'משיכה מקטינה את החלק של הבעלים, אבל לא את הרווח.',
+  'כן, זו הוצאה עכשיו': 'הכלל: הוצאה נרשמת כשמשתמשים, לא כשמשלמים.', 'לא, קיבלנו נכס אחר': 'הכלל: כשנכס מתחלף בנכס, הרווח לא משתנה.', 'לא, קטנה התחייבות': 'הכלל: החזר של חוב לא משנה את הרווח.', 'לא, זו חלוקה לבעלים': 'הכלל: מה שהבעלים מקבלים הוא לא עלות של העסק.',
+  'כן, זו הכנסה עכשיו': 'הכלל: הכנסה נרשמת כשנותנים את השירות או את הסחורה.', 'לא, נוצרה התחייבות': 'הכלל: כסף שצריך להחזיר, או לתת עליו משהו, הוא עוד לא הכנסה.', 'לא, זו השקעה של הבעלים': 'הכלל: כסף מהבעלים הוא לא תמורה על מכירה.', 'לא, ההכנסה כבר נרשמה קודם': 'אם נרשום אותה שוב, אותה מכירה תיספר פעמיים.',
+  'מסחרי': 'עסק מסחרי מרוויח מההפרש בין מחיר הקנייה למחיר המכירה.', 'תעשייתי': 'עסק תעשייתי הופך חומרי גלם למוצר.', 'נותן שירותים': 'אצל נותן שירותים כמעט אין מלאי.',
+  'חברה בע״מ': 'החברה היא אישיות משפטית נפרדת, ולכן הבעלים מסכנים רק את מה שהשקיעו.', 'עסק יחיד': 'אין הפרדה משפטית: הבעלים אחראי לכל החובות של העסק.', 'עמותה (מלכ״ר)': 'אם נשאר עודף, הוא ממשיך לשמש את המטרה הציבורית.', 'אגודה שיתופית': 'החברים הם גם הבעלים וגם מי שנהנים מהפעילות.',
+  'ישות חשבונאית נפרדת': 'ההנחה: העסק נמדד לחוד, והבעלים לחוד.', 'עסק חי': 'ההנחה: העסק ימשיך לפעול בעתיד הנראה לעין.', 'מדידה כספית': 'ההנחה: רושמים רק מה שאפשר למדוד בכסף, וערך המטבע נחשב קבוע.', 'תקופת מדידה': 'ההנחה: אפשר לחלק את חיי העסק לתקופות, ולמדוד כל אחת.',
+  'עלות היסטורית': 'היתרון: לעלות יש חשבונית, ולשווי השוק יש רק הערכה.', 'הכרה בהכנסה': 'מתי מגיע הכסף לא קובע. קובע מתי ניתן השירות.', 'הקבלת הוצאות להכנסות': 'ההוצאה נרשמת באותה תקופה שבה היא עוזרת לייצר הכנסה.', 'שמרנות (זהירות)': 'המטרה: לא להציג מצב טוב יותר ממה שהוא.', 'גילוי נאות': 'מגלים כל מידע שיכול לשנות החלטה של קורא.', 'מהותיות': 'סכום הוא מהותי אם הוא יכול לשנות החלטה של קורא.', 'עקביות': 'רק עם אותה שיטה אפשר להשוות בין השנים.', 'מהות על פני צורה': 'רושמים לפי מה שקורה באמת, גם אם בחוזה כתוב אחרת.',
+  'רלוונטיות': 'מידע רלוונטי יכול לשנות החלטה: הוא עוזר לחזות או לאשר משהו.', 'הצגה נאמנה': 'מידע נאמן הוא שלם, ניטרלי ובלי טעויות.', 'יכולת השוואה': 'משווים בין חברות, או בין שנים של אותה חברה.', 'יכולת אימות': 'אם כמה בודקים מסכימים, אפשר לסמוך יותר על המספר.', 'עיתוי': 'גם מידע נכון מאבד ערך כשהוא מגיע אחרי ההחלטה.', 'מובנות': 'מיון והצגה ברורה עוזרים לקורא, אבל לא משנים את המספרים.',
+  'הוצאות לשלם': 'זו התחייבות: השתמשנו, ואנחנו חייבים.', 'הכנסות לקבל': 'זה נכס: עבדנו, ומגיע לנו כסף.', 'הוצאות מראש': 'זה נכס: שילמנו, ומגיע לנו שירות.', 'הכנסות מראש': 'זו התחייבות: קיבלנו כסף, ואנחנו חייבים שירות.',
+  'רכוש קבוע': 'רכוש קבוע יורד בערכו לאורך השנים, ולכן רושמים עליו פחת. קרקע היא יוצאת דופן: אין עליה פחת.', 'מלאי': 'מה שקובע הוא הייעוד: נכס שמחכה למכירה הוא מלאי.', 'נכס בלתי מוחשי': 'במאזן הוא מופיע ב"רכוש אחר".', 'נדל״ן להשקעה': 'אם החברה הייתה עובדת בבניין בעצמה, הוא היה רכוש קבוע.', 'נכלל בעלות הנכס': 'הכלל: כל מה שצריך כדי שהנכס יהיה מוכן לשימוש נכנס לעלות שלו.', 'הוצאה, לא בעלות הנכס': 'הכלל: מה שמשלמים אחרי שהנכס מוכן ועובד הוא הוצאה של השנה.',
+  'חלקה (נוסח אחיד)': 'זו חוות הדעת הטובה ביותר: הדוחות משקפים נאות.', 'חלקה + הפניית תשומת לב': 'זו עדיין חוות דעת חלקה, עם פסקה נוספת.', 'מסויגת': 'מזהים אותה לפי המילים "פרט ל...".', 'הימנעות': 'ההבדל משלילית: כאן הוא לא יודע, ובשלילית הוא יודע שהדוחות לא נכונים.', 'שלילית': 'ההבדל ממסויגת: כאן הבעיה משפיעה על כל התמונה.',
+  'ישירה ומשתנה': 'ישירה: אפשר לשייך למוצר. משתנה: הסכום הכולל גדל עם הכמות.', 'עקיפה ומשתנה': 'עקיפה: משותפת לכמה מוצרים. משתנה: הסכום הכולל גדל עם הכמות.', 'עקיפה וקבועה': 'עקיפה: משותפת לכמה מוצרים. קבועה: הסכום הכולל לא תלוי בכמות.', 'עקיפה ומעורבת': 'מעורבת: יש חלק שמשלמים תמיד, וחלק שגדל עם השימוש.',
+  'מועילה': 'סטייה מועילה: יצא פחות מהתקן, ולכן הרווח גבוה יותר.', 'מזיקה': 'סטייה מזיקה: יצא יותר מהתקן, ולכן הרווח נמוך יותר.',
+};
+// One more sentence for a single question (by its number in the exercise).
+const ACC_MORE = {
+  't-info': { 1: 'משקיעים ובנקים לא יכולים להיכנס לחברה ולבדוק. לכן צריך כללים אחידים וביקורת.', 2: 'לכן כל חברה בונה אותה איך שנוח לה, וגם מסתכלת קדימה, לתקציב ולתחזיות.', 3: 'בעזרת הדוחות הם מחליטים אם להשקיע, ואם לתת הלוואה.', 4: 'בלי מסמך אין הוכחה שהאירוע קרה, ואי אפשר לבדוק את הסכום.', 7: 'לכן הבית הפרטי של הבעלים לא מופיע בדוחות של העסק.', 8: 'לכן הצלחה שלה לא נמדדת ברווח.' },
+  't-forms': { 8: 'אם חתמו על ערבות, הם מוותרים בעצמם על ההגנה, והבנק יכול לגבות מהם.', 9: '"ביחד ולחוד" אומר שאפשר לגבות את כל החוב גם משותף אחד.', 10: 'לכן זה לא סוג של עסק. גם עוסק פטור הוא בדרך כלל עסק יחיד.' },
+  't-company': { 1: 'היא מנהלת את החברה ומכינה את הדוחות, ולכן האחריות שלה.', 2: 'אילו ההנהלה הייתה בוחרת אותו, הוא היה תלוי במי שהוא בודק.', 3: 'קורא הדוחות צריך לדעת שחוות הדעת לא הושפעה מהכסף.', 4: 'אחזקת מניות, למשל, הייתה נותנת לו אינטרס ברווח של החברה.', 5: 'כשהציבור קונה מניות, צריך לתת לו יותר מידע.', 6: 'בעסק יחיד אותה פעולה נקראת משיכת בעלים.', 7: 'IFRS הם תקנים בינלאומיים, וחברות ציבוריות בישראל מדווחות לפיהם.' },
+  'p-quality': { 7: 'מידע מדויק שלא קשור להחלטה לא עוזר, וגם מידע קשור שאינו נכון.' },
+  'p-revenue': { 5: 'עד שניתן את התחזוקה, הסכום שלה הוא "הכנסות מראש", כלומר התחייבות.' },
+  'j-side': { 1: 'כלל עזר: נכסים והוצאות גדלים בחובה, וכל השאר גדל בזכות.', 2: 'זה תמיד הצד ההפוך מהצד שבו החשבון גדל.', 3: 'מולה המזומן גדל, והוא בחובה. כך שני הצדדים שווים.', 4: 'זה הצד ההפוך מהצד שבו חוב גדל.', 5: 'הוצאה מתנהגת כמו נכס: שתיהן גדלות בחובה.', 6: 'הכנסה מגדילה את ההון, ולכן היא באותו צד כמו ההון.', 7: 'המזומן הוא מה שהתקבל, וההון מראה ממי.', 8: 'מולה המזומן קטן, והוא בזכות.', 9: 'רושמים בזכות את כל העלות המקורית שלה, כי היא יוצאת לגמרי.' },
+  'j-process': { 1: 'רישומי ההתאמה באים אחרי מאזן הבוחן, כי הם מתקנים את היתרות שבו.', 2: 'גם פקודה ששכחנו לגמרי לא תתגלה, כי חסר אותו סכום בשני הצדדים.', 3: 'בשאר הטעויות אותו סכום נרשם בחובה ובזכות, ולכן המאזן נשאר מאוזן.', 4: 'היתרה שלהן עוברת לרווח, ובשנה הבאה מתחילים מאפס.', 5: 'היתרה הרגילה היא תמיד בצד שבו החשבון גדל.', 6: 'יתרת חובה במזומן היא מצב רגיל: נכנס יותר ממה שיצא.', 7: 'שני הצדדים של המאזן קטנים באותו סכום, והוא נשאר מאוזן.' },
+  'a-cut': { 7: 'השניים האחרים, הוצאות לשלם והכנסות מראש, הם התחייבויות.' }, 'a-shaked': { 7: 'זו הסיבה שעוברים בסוף השנה על כל ההוצאות ושואלים מה עוד לא נרשם.' }, 'a-stock': { 8: 'ומה שנשאר במלאי הוא היחידות החדשות והיקרות, ולכן גם המלאי במאזן גבוה יותר.' },
+  'f-three': { 10: 'סך הפחת הוא תמיד העלות פחות ערך השייר. השיטה קובעת רק כמה נרשם בכל שנה.' }, 'r-bareket': { 6: 'לכן מסתכלים על כל שורת רווח בנפרד, ולא רק על השורה האחרונה.' },
+  'r-move': { 1: 'אם היחס היה גדול מ־1 הוא יקטן, ואם היה קטן מ־1 הוא יגדל.', 2: 'כשהיחס גדול מ־1, תוספת שווה למונה ולמכנה מקרבת אותו ל־1.', 3: 'כשהיחס גדול מ־1, הפחתה שווה מהמונה ומהמכנה מגדילה אותו.', 4: 'גם ההתחייבויות לא השתנו, ולכן היחס נשאר.', 5: 'שימו לב: היחס המהיר דווקא יקטן, כי מלאי לא נספר בו.', 6: 'היחס השוטף, לעומת זאת, לא היה משתנה.', 7: 'ההלוואה עצמה היא התחייבות לא שוטפת, ולכן היא לא במכנה.', 8: 'המונה קטן, והמכנה נשאר כמו שהיה.' },
+  'r-cycle': { 6: 'גם מלאי שנמכר מהר יותר, או תשלום מאוחר יותר לספקים, היו מקצרים אותו.', 7: 'לכן משווים לשנים קודמות ולחברות אחרות באותו ענף.' }, 'r-opinion': { 7: 'ביטחון מוחלט היה דורש לבדוק כל פעולה, וזה יקר מדי.', 8: 'בחוות דעת חלקה אין בעיה להסביר, ולכן היא לא מופיעה.' },
+  'c-kind': { 7: 'למשל: שכירות של 10,000 היא 10 ש״ח ליחידה ב־1,000 יחידות, ו־5 ש״ח ב־2,000.', 8: 'זה הפוך מהעלות הקבועה: שם הסכום קבוע, וכאן העלות ליחידה קבועה.' },
+  'c-order': { 6: 'המכירות שמוותרים עליהן הן עלות אלטרנטיבית, וצריך לכלול אותה בהחלטה.' }, 'c-shop': { 4: 'כל עוד החוזה בתוקף, השכירות משולמת בכל מקרה, ולכן היא לא משנה את ההחלטה.', 5: 'בהחלטה סופרים רק מה שישתנה מעכשיו והלאה.' }, 'c-units': { 7: 'בטווח הקצר, כשיש כושר פנוי, זה עדיין יכול להשתלם, כי 60 גבוה מ־50.' },
+  'i-ideas': { 1: 'התוצאה: יותר הזמנות בשנה, ומלאי קטן יותר במחסן.', 2: 'C נמצא במונה, מתחת לשורש.', 3: 'השורש של 4 הוא 2.', 4: 'נקודת ההזמנה היא T × b, ולכן כשהספק איטי מזמינים מוקדם יותר.', 5: 'הנוסחה: T × (b − a). כשאין הפתעות, ההפרש הוא אפס.', 6: 'אילו השתמשנו בממוצע, בכל תקופה חזקה היה חסר מלאי.', 7: 'הזמנה גדולה יותר מייקרת את האחזקה, וקטנה יותר מייקרת את ההזמנות.' },
+  'w-lect': { 8: 'ברואן מחלקים בתפוקה בפועל, ולכן הפרמיה נחלשת כשהתפוקה גבוהה מאוד.' }, 'w-cost': { 5: 'השאר תלויים בעובד או בהסכם, ולא בחוק המס.', 6: 'החלק של העובד יורד מהברוטו, ולכן הוא מקטין את הנטו.', 7: 'השכר ליחידה אולי עולה, אבל העלות הכוללת ליחידה יכולה לרדת.' },
+  'o-first': { 8: 'ב־ABC כל פעילות מקבלת בסיס משלה, ומוצר משלם לפי מה שהוא באמת צורך.' }, 'o-exam': { 1: 'מה שהחשמל צרך בעצמו לא מגיע לאף מחלקה אחרת, ולכן הוא לא במכנה.', 2: 'גם לניקיון יש משוואה דומה, ופותרים את שתיהן יחד.' },
+  'jb-one': { 5: 'לכן לכל תיקון פותחים כרטיס, ורושמים בו את החלקים והשעות.', 6: 'בתמחיר הזמנה כל עבודה נמדדת לחוד, ולכן אין צורך בזה.' }, 'b-first': { 7: 'התרומה ליחידה לא השתנתה, רק הסכום שצריך לכסות.', 8: 'נקודת האיזון היא קבועות חלקי תרומה ליחידה, והתרומה היא במכנה.' },
+  'b-absorb': { 6: 'הכלל: כשהמלאי קטן, הרווח בתרומה גבוה יותר. כשהמלאי גדל, הרווח בספיגה גבוה יותר.', 7: 'בספיגה כל עלויות הייצור נכנסות לעלות המוצר, גם הקבועות.' }, 's-ideas': { 5: 'אם מייצרים יותר מהתכנון, ברור שצריך יותר חומר, וזו לא סטייה.', 6: 'סטייה אחת יכולה להסתיר את האחרת, ולכן לא מסתכלים רק על הסכום.' },
+  'x-forms': { 1: 'לכן ככל שהרווח גבוה יותר, גם אחוז המס על החלק העליון שלו גבוה יותר.', 2: 'השותפות מדווחת על הרווח, אבל לא משלמת עליו מס בעצמה.', 7: 'היא לא חלק מהוצאות ההנהלה, כי מחשבים אותה מהרווח שלפניה.' }, 'x-steps': { 6: 'מה שמתחת לגבול ממשיך להיות ממוסה בדיוק כמו קודם.' },
+  'g-know1': { 1: 'עד שיש פסק דין, הרווח לא בטוח.', 2: 'גם ההכנסה לא משתנה, כי היא נרשמה כבר ביום המכירה.', 3: 'מקדמות מלקוחות הן ההפך: שם אנחנו חייבים, וזו התחייבות.', 4: 'הוא נוצר רק כשקונים עסק אחר. מוניטין שבנינו בעצמנו לא נרשם.', 5: 'הפחת הנצבר הוא הסכום של הפחת מכל השנים עד היום.', 6: 'בשנה הבאה זה יתהפך, כי מלאי הסגירה הופך למלאי הפתיחה.', 7: 'אין כאן הוצאה: היא נרשמה כבר כשקנינו.', 8: 'מאזן הבוחן לא יגלה את זה, כי שני הצדדים חסרים.', 9: 'הובלה, מכס והתקנה כן נכללים, כי בלעדיהם המכונה לא הייתה עובדת.', 10: 'סך הפחת הוא תמיד העלות פחות ערך השייר.', 11: 'אם הבעיה הייתה משפיעה על כל הדוחות, זו הייתה חוות דעת שלילית.', 12: 'בשותפות כללית אפשר לגבות גם מהרכוש הפרטי של השותפים.' },
+  'g-know2': { 1: 'לכן העלות המלאה ליחידה יורדת כשמייצרים יותר.', 2: 'בודקים רק את מה שישתנה: התוספת בהכנסות והתוספת בעלויות.', 3: 'מזמינים פחות בכל פעם, ויותר פעמים בשנה.', 4: 'הנוסחה: T × (מרבי − ממוצע), וההפרש הוא אפס.', 5: 'בהלסי הפרמיה לפי הנורמה, ולכן בתפוקה גבוהה מאוד אפשר לעבור את הכפול.', 6: 'שכר לפי יחידה, לעומת זאת, הוא עלות משתנה.', 7: 'פותרים שתי משוואות עם שני נעלמים, אחת לכל מרכז.', 8: 'את העלויות בפועל יודעים רק בסוף, וזה מאוחר מדי ללקוח.', 9: 'כל ההבדל בין השיטות הוא איך מתייחסים לעבודה שנעשתה בתקופה הקודמת.', 10: 'בתרומה כל העלות הקבועה יוצאת להוצאות באותה תקופה.', 11: 'משווים לשעות התקן של מה שיוצר בפועל, ולא של מה שתוכנן.', 12: 'לכן שווי הנקודה זהה לכולם, ולא תלוי במדרגת המס.' },
+};
+// The same, for calculations: why this is the way.
+const ACC_MORE_CALC = {
+  'pl-or2': { 13: 'המס מחושב מהרווח לפני מסים, אחרי כל ההוצאות וההכנסות.' }, 'f-what': { 11: 'הביטוח הוא הוצאה של השנה, כי הוא לא מכין את המכונה לעבודה.' },
+  'f-three': { 2: 'בקו ישר מחלקים את הסכום בר־הפחת, עלות פחות שייר, שווה בשווה בין השנים.', 3: 'יתרה מופחתת היא העלות פחות כל הפחת שנרשם עד היום, כאן של שנתיים.' }, 'f-sale': { 3: 'משווים אליה את מחיר המכירה: יותר ממנה זה רווח הון, ופחות ממנה זה הפסד הון.' },
+  'f-exam': { 2: 'בסכום ספרות השנים השנה הראשונה מקבלת את המשקל הגבוה ביותר, 10 מתוך 55.', 7: 'המס הוא רק על הרווח, לא על כל התמורה: 60,000 × 25% = 15,000.' },
+  'r-bareket': { 2: 'מורידים את המלאי, כי הוא הנכס השוטף שהכי קשה להפוך מהר לכסף.', 3: 'זה מה שנשאר מהנכסים השוטפים אחרי שמשלמים את כל ההתחייבויות השוטפות.' }, 'r-cycle': { 5: 'ימי מלאי ועוד ימי לקוחות, פחות הימים שהספקים מחכים לכסף: 30 + 66 − 34 = 62.' },
+  'c-units': { 1: 'מחלקים את כל העלויות המשתנות במספר היחידות. התוצאה תהיה זהה בכל כמות.', 2: 'מחלקים את הסכום הקבוע במספר היחידות. בכמות אחרת התוצאה תשתנה.' }, 'c-fire': { 1: 'אם הרווח הגולמי הוא 20% מהמכירות, העלות היא כל השאר.' },
+  'i-lect': { 2: 'מחלקים את הביקוש השנתי במה שמגיע בכל הזמנה.', 5: 'עלות ההזמנות ועוד עלות האחזקה. בנקודה האופטימלית שתיהן שוות.' }, 'i-month': { 1: 'עלות האחזקה נתונה לשנה, ולכן גם הביקוש צריך להיות לשנה.', 3: 'ביקוש שנתי חלקי גודל הזמנה: 24,000 ÷ 240 = 100.', 6: 'מכפילים את ימי האספקה בביקוש המרבי, כדי לא להיתקע בלי מלאי.' },
+  'w-lect': { 7: 'ברואן מחלקים את התוספת בתפוקה בפועל: 60 ÷ 100 = 60%, וזו הפרמיה.' },
+  'w-book': { 1: 'מחלקים את שעות היום בזמן שלוקחת יחידה אחת: 8 ÷ 0.2 = 40.', 2: 'שעות כפול שכר לשעה: 8 × 30 = 240. זה השכר בלי פרמיה.', 3: 'בהלסי מחלקים את התוספת בנורמה: 10 ÷ 40 = 25%. העובד מקבל חצי, 12.5%.', 4: 'ברואן מחלקים את התוספת בתפוקה בפועל: 10 ÷ 50 = 20%, והעובד מקבל את הכול.', 6: 'התוספת היא 60 יחידות מתוך 100 שיוצרו, ולכן הפרמיה 60%.', 8: 'התוספת חלקי התפוקה בפועל: 10 ÷ 50 = 20%.' },
+  'w-cost': { 2: 'הימים שמשלמים עליהם בלי עבודה, חלקי הימים שבהם עובדים: 43 ÷ 208.' }, 'jb-one': { 1: 'התעריף נקבע מראש, ומכפילים אותו בשעות של ההזמנה הזאת.', 3: 'מחלקים את כל עלות ההזמנה במספר היחידות שבה, 100.' }, 'jb-two': { 3: 'את ה־10% מוסיפים על עלות הייצור: 96,000 + 9,600.' },
+  'pr-first': { 2: 'מחלקים ביחידות שוות ערך, ולא ביחידות שהתחילו: 2,100 ÷ 700 = 3.', 3: 'יחידות שוות ערך כפול עלות ליחידה: 150 × 3 = 450.' }, 'b-first': { 2: 'קבועות חלקי תרומה ליחידה: 40,000 ÷ 20 = 2,000. בכמות הזאת הרווח הוא אפס.' }, 'b-book': { 1: 'תרומה ליחידה היא מחיר פחות משתנה: 10 − 5.9 = 4.1.', 4: 'תרומה ליחידה היא מחיר פחות משתנה: 20 − 14 = 6.' },
+  'x-steps': { 4: 'מכפילים את מספר הנקודות בשווי של נקודה: 2.25 × 242 = 544.5.' }, 'x-people': { 1: 'השכר והנסיעות נכנסים לחישוב המס: 6,000 + 120 = 6,120.', 2: 'כל ההכנסה נמצאת במדרגה הראשונה: 6,120 × 10% = 612.', 6: 'שווי הרכב הוא הטבה, וממסים אותה כמו שכר: 7,500 + 2,000 + 1,380 = 10,880.' },
+  'g-calc1': { 1: 'החזרות מקטינות את המכירות, ומלאי הסגירה מקטין את עלות המכירות.', 2: 'שאר 16,000 הם הוצאות מראש, נכס במאזן.', 3: 'ההתקנה נכנסת לעלות. השייר מופחת רק כשמחשבים את הפחת, לא מהיתרה.', 4: 'המשקלים הם 5, 4, 3, 2, 1, ולכן הפחת קטן משנה לשנה.', 5: 'היחס השוטף, עם המלאי, הוא 2.4.', 6: 'הולכים אחורה: מורידים את הרווח של השנה, ומחזירים את הדיבידנד שחולק.', 7: 'גם הוצאה של 15,000 נרשמת בדוח רווח והפסד, אם לא הייתה הפרשה קודמת.', 8: 'ב־FIFO הישנות יוצאות קודם. נשארו 50 יחידות ב־12.', 9: 'משווים ליתרה המופחתת, ולא לעלות המקורית.', 10: 'הכנסה נרשמת לפי השירות שניתן, ולא לפי הכסף שהתקבל.', 11: 'מה שהיה צריך להיות במחסן הוא מה שנשרף.', 12: 'המשמעות: המחיר שווה לרווח של 15 שנים.' },
+  'g-calc2': { 1: 'ההפרש בעלות נובע רק מהמשתנה, כי הקבועה זהה בשתי הכמויות.', 2: 'התוצאה: בערך 17 הזמנות בשנה.', 3: 'מלאי הביטחון כבר כלול בנקודת ההזמנה.', 4: 'בהלסי מחלקים את התוספת בנורמה, והעובד מקבל רק חצי ממנה.', 5: 'השירות שהמרכז נתן לעצמו לא עובר לאף אחד, ולכן מתעלמים ממנו.', 6: '1,000 יחידות חצי גמורות שוות ל־500 גמורות.', 7: 'ב־FIFO סופרים רק עבודה של החודש: 60% שנשארו מהפתיחה, החדשות, ו־60% מהסגירה.', 8: 'המס הוא רבע מהרווח, ולכן אחרי מס נשארים 75%.', 9: 'בספיגה העלות הקבועה של היחידות שלא נמכרו מחכה במלאי.', 10: 'שעות התקן הן 1,000 × 5, לפי מה שיוצר בפועל.', 11: 'גם מחיר נמוך מהעלות המלאה יכול להשתלם, כשיש כושר פנוי.', 12: 'הנהלה מחושבת על כל עלות הייצור, ולא רק על החומרים.' },
+};
+for (const set of ACC_SETS) set.tasks.forEach((t, k) => { const m = (ACC_MORE_CALC[set.id] || {})[k + 1] || (ACC_MORE[set.id] || {})[k + 1]; if (m) t.more = m; });
+
+// Part 1: what happened to every account, in half a line. [when it grows, when it shrinks]
+const EQ_WHY = {
+  cash: ['נכנסו $ למזומן של העסק', 'יצאו $ מהמזומן של העסק'], cust: ['הלקוחות חייבים לעסק עוד $, וזה נכס', 'הלקוחות חייבים $ פחות, כי הם שילמו'], cheque: ['לעסק יש צ׳קים לגבייה ב־$ נוספים, וזה נכס'], note: ['לעסק יש שטרות לגבייה ב־$ נוספים, וזה נכס'],
+  stock: ['נכנסה למלאי סחורה ב־$', 'יצאה מהמלאי סחורה שעלתה $'], house: ['לעסק יש מבנה ששווה $ לפי מה ששילמו עליו'], loan: ['החוב לבנק עלה ב־$, כי את ההלוואה צריך להחזיר', 'החוב לבנק ירד ב־$, כי החזרנו חלק ממנו'], supp: ['החוב לספקים עלה ב־$, כי עוד לא שילמנו', 'החוב לספקים ירד ב־$, כי שילמנו אותו'], wagesDue: ['החוב לעובדים עלה ב־$, כי הם עבדו ועוד לא שילמנו'],
+  invest: ['זכויות הבעלים עלו ב־$, כי הכסף הגיע מהבעלים'], draw: ['', 'זכויות הבעלים ירדו ב־$, כי הבעלים לקח את הכסף לעצמו'], sales: ['זכויות הבעלים עלו ב־$, כי מכרנו, והכנסה שייכת לבעלים'], cogs: ['', 'זכויות הבעלים ירדו ב־$, כי הסחורה שנמכרה כבר לא שלנו'], wages: ['', 'זכויות הבעלים ירדו ב־$, כי עבודת העובדים היא הוצאה'], power: ['', 'זכויות הבעלים ירדו ב־$, כי החשמל כבר נוצל, וזו הוצאה'],
+};
+const BAL_WHY = { ca: 'ישמש את החברה או יהפוך לכסף בתוך שנה', li: 'השקעה ליותר משנה', fa: 'אפשר לגעת בו, והוא משמש את העסק שנים', oa: 'אי אפשר לגעת בו, והוא מביא תועלת לשנים', cl: 'צריך לשלם או לספק אותו בתוך שנה', nl: 'צריך לשלם אותו רק אחרי יותר משנה', eq: 'החלק של הבעלים בחברה' };
+const JR_WHY = { a: ['נכס גדל בחובה', 'נכס קטן בזכות'], l: ['התחייבות קטנה בחובה', 'התחייבות גדלה בזכות'], e: ['הון קטן בחובה', 'הון גדל בזכות'], i: ['הכנסה קטנה בחובה', 'הכנסה גדלה בזכות'], x: ['הוצאה גדלה בחובה', 'הוצאה קטנה בזכות'] };
+
+// The extra lines under the explanation of the open step.
+function accWhy({ set, task, mode, hint }) {
+  const kind = accKind(set), ids = Object.keys(task.x), lines = [], money = v => `${accNum(Math.abs(v))} ש״ח`;
+  if (mode === 'pick') return [task.more || ACC_MEAN[task.o[task.c]] || ''].filter(Boolean).map(t => `<div class="why">${acM(t)}</div>`).join('');
+  if (mode === 'calc') return task.more ? `<div class="why">${acM(task.more)}</div>` : hint || task.h.length < 14 || task.h.includes('?') ? '' : `<div class="why"><b>הדרך:</b> ${acM(task.h)}</div>`;
+  if (!ids.length) lines.push({ bal: 'הכלל: במאזן מופיע רק מה שקיים ביום המאזן: מה שיש, ומה שחייבים', pl: 'הכלל: יתרות של נכסים וחובות מופיעות במאזן, ולא בדוח הזה' }[kind] || 'הכלל: רושמים רק כשמשהו שיש לעסק, או שהוא חייב, השתנה');
+  for (const id of ids) {
+    const v = task.x[id], up = v > 0;
+    if (kind === 'eq') lines.push(EQ_WHY[id][up ? 0 : 1].replace('$', money(v)) + '.');
+    else if (mode === 'jr') lines.push(`<b>${JR[id][0]}:</b> ${id === 'allow' || id === 'accdep' ? (up ? 'סוגרים חשבון שהקטין נכס, ולכן בחובה' : 'החשבון הזה מקטין נכס, ולכן בזכות') : id === 'draw' ? 'משיכה מקטינה את ההון, ולכן בחובה' : JR_WHY[JR[id][1]][up ? 0 : 1]}.`);
+    else if (kind === 'bal') lines.push(`<b>${BAL[id][0]}:</b> ${up ? `הסעיף גדל ב־${money(v)}. ${BAL_WHY[id]}.` : `הסעיף קטן ב־${money(v)}.`}`);
+    else {
+      const cost = ['cogs', 'sga', 'fin', 'tax'].includes(id), gain = cost ? !up : up, name = id === 'tax' ? 'הרווח הנקי' : 'הרווח';
+      lines.push(id === 'app' ? `הרווח של השנה לא השתנה. רק יתרת הרווח ${up ? 'גדלה' : 'קטנה'} ב־${money(v)}.` : cost ? `הסעיף "${PL[id][0]}" ${up ? 'גדל' : 'קטן'} ב־${money(v)}, ולכן ${name} ${gain ? 'גדל' : 'קטן'} באותו סכום.` : `${name} ${gain ? 'גדל' : 'קטן'} ב־${money(v)}.`);
+    }
+  }
+  return lines.length ? `<ul class="why">${lines.map(l => `<li>${l}</li>`).join('')}</ul>` : '';
+}
+
+// ---------- Accounting: practicing mistakes ----------
+// save.accBad = steps that were not right on the first try, as "exercise#number". Right on the first try takes a step out.
+let accQueue = [];
+const accFind = id => { const [sid, n] = id.split('#'), set = ACC_SETS.find(s => s.id === sid); return set && set.tasks[n - 1] ? [set, n - 1] : null; };
+const accBadIds = () => save.accBad.filter(accFind);
+function startAccBook() { accQueue = accBadIds(); nextAccBook(); }
+function nextAccBook() {
+  if (accQueue.length) return openAcc(...accFind(accQueue[0]), true);
+  const left = accBadIds().length;
+  $('accEndTitle').textContent = left ? 'סוף הסיבוב' : 'אין יותר טעויות!';
+  $('accEndText').textContent = left ? (left === 1 ? 'נשארה שאלה אחת לתרגל שוב.' : `נשארו ${left} שאלות לתרגל שוב.`) : 'ענית נכון, בניסיון הראשון, על כל השאלות שטעית בהן.';
+  $('accEndBooks').innerHTML = '';
+  accButtons($('accEndButtons'), [left && ['עוד סיבוב', startAccBook], ['לרשימת החלקים', showAcc, !!left]]);
+  show('accEnd');
+}
+// The three steps before this one, with their solutions, because a step can depend on them.
+function accBefore({ set, k, book }) {
+  const box = $('accPrev');
+  box.hidden = !book || !k || set.part === 18;
+  box.open = false;
+  if (!box.hidden) box.querySelector('div').innerHTML = set.tasks.slice(Math.max(0, k - 3), k).map(t => { const m = accMode(t); return `<p><b>${acM(t.t)}</b><br>${m === 'pick' ? t.o[t.c] : accSolution(set, t, m)}</p>`; }).join('');
+}
+
+// ---------- Accounting: what to review after the exam ----------
+// Points lost in every part. In the totals only the first wrong line of each report counts, because it moves the lines after it.
+function exReview(data, s) {
+  const lost = {}, add = (p, points) => { lost[p] = lost[p] || { p, points: 0, n: 0 }; lost[p].points += points; lost[p].n++; }, r = exSolve(data.rows), one = 20 / data.rows.length;
+  data.rows.forEach((x, i) => { if (s.sec[i] !== x[2]) add(['sales', 'cogs', 'both', 'sga', 'fin', 'oth', 'app'].includes(x[2]) ? 3 : 2, one); });
+  const bad = id => exNumber(s.tot[id]) !== r[id], pl = ['sales', 'cogs', 'gross', 'op', 'net'].some(bad), bs = ['ca', 'assets', 'liab'].some(bad);
+  if (pl) add(3, 3);
+  if (bs) add(2, 3);
+  if (!pl && !bs && (bad('close') || bad('open'))) add(3, 3);
+  data.mc.forEach((m, i) => { if (s.mc[i] !== m.c) add(m.p, 5); });
+  return Object.values(lost).sort((a, b) => b.points - a.points);
+}
+function drawReview(data, s) {
+  const box = $('accReview'), list = exReview(data, s);
+  box.innerHTML = list.length ? '<h3>על מה לחזור</h3>' : '';
+  let to = box;
+  list.forEach(({ p, n }, i) => {
+    if (i === 3) { to = document.createElement('details'); to.className = 'explain'; to.innerHTML = `<summary>עוד נושאים (${list.length - 3})</summary>`; box.appendChild(to); }
+    accButton(to, accPartLabel(p), n === 1 ? 'טעות אחת' : `${n} טעויות`, () => showAccPart(p));
+  });
+}
+
+// ---------- Accounting: the exam clock ----------
+// s.limit = minutes (0 = no limit), s.used = seconds so far. Leaving the exam stops the clock. s.inTime = the answers when the time ended; only they count.
+const EX_MINUTES = [60, 90, 120, 180, 0];
+let exTimer = null;
+function exStart(set) {
+  let limit = save.accMin || 0;
+  $('accExamCount').textContent = set.name;
+  $('accExamTimer').textContent = $('accExamMsg').textContent = '';
+  $('accTimeUp').hidden = true;
+  $('accExamBody').innerHTML = `<h2>${set.name}</h2><p class="sub">${set.about}</p><p>שאלה 1: סיווג יתרות וסכומי הדוחות. 50 נקודות.<br>שאלה 2: עשר שאלות. 50 נקודות.</p><h3>כמה זמן?</h3><div class="chips" id="accTimeChips"></div><p class="sub">אם יוצאים מהמבחן, השעון עוצר והתשובות נשמרות.</p>`;
+  const draw = () => {
+    $('accTimeChips').innerHTML = '';
+    for (const m of EX_MINUTES) {
+      const b = document.createElement('button');
+      b.className = 'chip' + (m === limit ? ' sel' : '');
+      b.setAttribute('aria-pressed', m === limit);
+      b.textContent = { 0: 'ללא הגבלה', 60: 'שעה', 90: 'שעה וחצי', 120: 'שעתיים', 180: '3 שעות' }[m];
+      b.onclick = () => { limit = m; draw(); };
+      $('accTimeChips').appendChild(b);
+    }
+  };
+  draw();
+  accButtons($('accExamNav'), [['להתחיל', () => { save.accMin = limit; openExam(set, limit); }]]);
+  show('accExam');
+}
+function exClock() {
+  clearInterval(exTimer);
+  let last = Date.now(), n = 0;
+  const { s } = exNow, tick = () => {
+    if ($('accExam').hidden || !s.on || exNow.s !== s) { clearInterval(exTimer); return; }
+    const now = Date.now();
+    s.used = (s.used || 0) + (now - last) / 1000;
+    last = now;
+    if (++n % 5 === 0) store();
+    drawClock(s);
+  };
+  drawClock(s);
+  exTimer = setInterval(tick, 1000);
+}
+function drawClock(s) {
+  const t = $('accExamTimer'), used = Math.floor(s.used || 0), left = (s.limit || 0) * 60 - used;
+  if (s.limit && left <= 0 && !s.inTime) { s.inTime = JSON.parse(JSON.stringify({ sec: s.sec, tot: s.tot, mc: s.mc })); store(); }
+  t.innerHTML = ic('clock') + (!s.limit ? mmss(used) : left > 0 ? mmss(left) : '+' + mmss(-left));
+  t.classList.toggle('low', !!s.limit && left < 60);
+  $('accTimeUp').hidden = !s.inTime || !!s.late;
+}
+
 
 // ---------- Buttons ----------
 for (const b of document.querySelectorAll('button[data-course]')) {
@@ -5591,7 +5796,10 @@ $('accBtn').onclick = showAcc;   // accounting has its own screens, not the boss
 $('accBack').onclick = showStart;
 $('accPartBack').onclick = showAcc;
 $('accExamBack').onclick = $('accExamEndBack').onclick = () => showAccPart(19);
-$('accTaskBack').onclick = () => showAccPart(accNow.set.part || 1);
+$('accTaskBack').onclick = () => accNow.book ? showAcc() : showAccPart(accNow.set.part || 1);
+$('accBookBtn').onclick = startAccBook;
+$('accTimeHand').onclick = () => { exNow.sure = true; handExam(); };
+$('accTimeGo').onclick = () => { exNow.s.late = true; store(); drawClock(exNow.s); };
 $('accNone').onclick = accNoneClick;
 $('accCheck').onclick = checkAcc;
 $('accShow').onclick = () => endAccTask(false);
